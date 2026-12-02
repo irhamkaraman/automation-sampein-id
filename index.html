@@ -7,75 +7,136 @@
   <style>
     * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
     body {
-      margin: 0; min-height: 100vh; display: grid; place-items: center;
-      background: #0f172a; color: #e2e8f0; padding: 20px;
+      margin: 0; min-height: 100vh; background: #0f172a; color: #e2e8f0; padding: 24px;
     }
+    .container {
+      max-width: 1100px; margin: 0 auto; display: grid;
+      grid-template-columns: 380px 1fr; gap: 20px; align-items: start;
+    }
+    @media (max-width: 860px) { .container { grid-template-columns: 1fr; } }
     .card {
-      width: 100%; max-width: 520px; background: #1e293b;
-      border: 1px solid #334155; border-radius: 16px; padding: 28px;
+      background: #1e293b; border: 1px solid #334155; border-radius: 16px; padding: 24px;
       box-shadow: 0 20px 40px rgba(0,0,0,0.4);
     }
-    h1 { margin: 0 0 8px; font-size: 1.35rem; color: #f8fafc; }
-    p { margin: 0 0 20px; font-size: 0.9rem; color: #94a3b8; }
-    label { display: block; font-size: 0.85rem; margin-bottom: 6px; color: #cbd5e1; }
+    h1, h2 { margin: 0 0 8px; font-size: 1.25rem; color: #f8fafc; }
+    p { margin: 0 0 18px; font-size: 0.88rem; color: #94a3b8; }
+    label { display: block; font-size: 0.82rem; margin-bottom: 6px; color: #cbd5e1; }
     input, textarea {
       width: 100%; padding: 10px 12px; border-radius: 10px;
       border: 1px solid #475569; background: #0f172a; color: #f8fafc;
-      margin-bottom: 16px; font-size: 0.92rem;
+      margin-bottom: 14px; font-size: 0.9rem;
     }
     button {
-      width: 100%; padding: 12px; border: none; border-radius: 10px;
-      background: #ea580c; color: #fff; font-weight: 600; font-size: 0.95rem;
+      width: 100%; padding: 11px; border: none; border-radius: 10px;
+      background: #ea580c; color: #fff; font-weight: 600; font-size: 0.92rem;
       cursor: pointer; transition: background 0.2s;
     }
     button:hover { background: #c2410c; }
     button:disabled { opacity: 0.6; cursor: not-allowed; }
+    .btn-secondary { background: #334155; margin-top: 8px; }
+    .btn-secondary:hover { background: #475569; }
     .status {
-      margin-top: 16px; padding: 12px; border-radius: 10px;
-      font-size: 0.85rem; display: none; white-space: pre-wrap; word-break: break-word;
+      margin-top: 14px; padding: 10px 12px; border-radius: 10px;
+      font-size: 0.82rem; display: none; white-space: pre-wrap; word-break: break-word;
     }
     .status.ok { display: block; background: #064e3b; color: #a7f3d0; border: 1px solid #059669; }
     .status.err { display: block; background: #7f1d1d; color: #fecaca; border: 1px solid #dc2626; }
+    .badge {
+      display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 0.75rem;
+      font-weight: 600; background: #334155; color: #cbd5e1; margin-left: 8px;
+    }
+    .badge.running { background: #065f46; color: #6ee7b7; }
+    pre.logs {
+      background: #020617; border: 1px solid #334155; border-radius: 10px;
+      padding: 12px; height: 240px; overflow: auto; font-size: 0.78rem;
+      font-family: ui-monospace, monospace; color: #a7f3d0; white-space: pre-wrap;
+      margin: 0 0 16px;
+    }
+    .rdp-img {
+      width: 100%; border-radius: 10px; border: 1px solid #334155;
+      background: #020617; min-height: 220px; object-fit: contain; display: block;
+    }
   </style>
 </head>
 <body>
-  <div class="card">
-    <h1>Agent Generate Video AI</h1>
-    <p>Trigger workflow otomasi video Kalodata &rarr; Gemini &rarr; WhatsApp via n8n.</p>
+  <div class="container">
+    <div class="card">
+      <h1>Agent Generate Video AI</h1>
+      <p>Trigger workflow Kalodata &rarr; Gemini &rarr; WhatsApp via n8n.</p>
 
-    <form id="triggerForm">
-      <label for="webhookUrl">URL Webhook n8n</label>
-      <input type="url" id="webhookUrl" required
-        placeholder="https://n8n.abdulrosyid.my.id/webhook/..." />
+      <form id="triggerForm">
+        <label for="webhookUrl">URL Webhook Trigger n8n</label>
+        <input type="url" id="webhookUrl" required
+          value="https://n8n.abdulrosyid.my.id/webhook/agent-video-trigger" />
 
-      <label for="phone">Nomor WhatsApp Tujuan</label>
-      <input type="text" id="phone" value="6282338520959" required />
+        <label for="statusUrl">URL Webhook Live Status n8n</label>
+        <input type="url" id="statusUrl" required
+          value="https://n8n.abdulrosyid.my.id/webhook/agent-video-status" />
 
-      <label for="note">Catatan / Custom Prompt (Opsional)</label>
-      <textarea id="note" rows="3" placeholder="Kosongkan untuk pakai default produk trending hari ini..."></textarea>
+        <label for="phone">Nomor WhatsApp Tujuan</label>
+        <input type="text" id="phone" value="6282338520959" required />
 
-      <button type="submit" id="submitBtn">Jalankan Otomasi Video</button>
-    </form>
+        <label for="note">Catatan / Custom Prompt (Opsional)</label>
+        <textarea id="note" rows="3" placeholder="Kosongkan untuk pakai default produk trending hari ini..."></textarea>
 
-    <div id="statusBox" class="status"></div>
+        <button type="submit" id="submitBtn">Jalankan Otomasi Video</button>
+        <button type="button" id="refreshBtn" class="btn-secondary">Refresh Live Log &amp; Screenshot RDP</button>
+      </form>
+
+      <div id="statusBox" class="status"></div>
+    </div>
+
+    <div class="card">
+      <h2>Live Monitor <span id="agentBadge" class="badge">idle</span></h2>
+      <p>Log eksekusi OpenCode &amp; screenshot desktop RDP server Nakama secara langsung.</p>
+
+      <label>Live Terminal Log</label>
+      <pre id="logsBox" class="logs">Belum ada log. Klik "Refresh Live Log" atau jalankan otomasi.</pre>
+
+      <label>Screenshot Desktop RDP</label>
+      <img id="rdpImg" class="rdp-img" alt="Screenshot RDP akan muncul di sini" />
+    </div>
   </div>
 
   <script>
     const form = document.getElementById('triggerForm');
     const btn = document.getElementById('submitBtn');
+    const refreshBtn = document.getElementById('refreshBtn');
     const statusBox = document.getElementById('statusBox');
+    const logsBox = document.getElementById('logsBox');
+    const rdpImg = document.getElementById('rdpImg');
+    const agentBadge = document.getElementById('agentBadge');
 
-    // Simpan URL webhook terakhir di localStorage browser
-    const savedUrl = localStorage.getItem('n8n_webhook_url');
-    if (savedUrl) document.getElementById('webhookUrl').value = savedUrl;
+    let pollTimer = null;
+
+    async function fetchLiveStatus() {
+      const statusUrl = document.getElementById('statusUrl').value.trim();
+      try {
+        const res = await fetch('trigger.php?action=status&statusUrl=' + encodeURIComponent(statusUrl));
+        const data = await res.json();
+        const st = data.status || 'unknown';
+        agentBadge.textContent = st;
+        agentBadge.className = 'badge ' + (st === 'running' ? 'running' : '');
+
+        if (data.logs) {
+          logsBox.textContent = data.logs;
+          logsBox.scrollTop = logsBox.scrollHeight;
+        }
+        if (data.screenshot_base64) {
+          rdpImg.src = 'data:image/png;base64,' + data.screenshot_base64;
+        }
+      } catch (e) {
+        console.error('Status fetch error:', e);
+      }
+    }
+
+    refreshBtn.addEventListener('click', fetchLiveStatus);
 
     form.addEventListener('submit', async (e) => {
       e.preventDefault();
       const webhookUrl = document.getElementById('webhookUrl').value.trim();
       const phone = document.getElementById('phone').value.trim();
       const note = document.getElementById('note').value.trim();
-
-      localStorage.setItem('n8n_webhook_url', webhookUrl);
 
       btn.disabled = true;
       btn.textContent = 'Mengirim trigger ke n8n...';
@@ -91,7 +152,10 @@
         const data = await res.json();
         if (res.ok && data.ok) {
           statusBox.className = 'status ok';
-          statusBox.textContent = 'Berhasil ditrigger! Status HTTP: ' + data.http_code + '\n' + (data.response || '');
+          statusBox.textContent = 'Berhasil ditrigger! Memantau live progress...';
+          fetchLiveStatus();
+          if (pollTimer) clearInterval(pollTimer);
+          pollTimer = setInterval(fetchLiveStatus, 3000);
         } else {
           throw new Error(data.error || 'Gagal menghubungi n8n');
         }
