@@ -433,6 +433,14 @@
         </div>
       </section>
     </main>
+
+    <section class="card" style="max-width:1280px;margin:28px auto 0;">
+      <h2><i data-lucide="folder-open" style="width:24px;height:24px;"></i> Arsip Folder Project</h2>
+      <p class="subtitle">Daftar folder dan file hasil di <code>/home/irham/projects/kalodata-video</code> (kecuali file server &amp; <code>.sh</code>).</p>
+      <div id="foldersGrid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px;">
+        <div style="color:var(--choco-muted);font-size:0.95rem;">Memuat daftar folder...</div>
+      </div>
+    </section>
   </div>
 
   <script>
@@ -663,6 +671,20 @@
           }
           resultVideo.classList.remove('hidden');
           videoEmpty.classList.add('hidden');
+        }
+
+        const foldersGrid = document.getElementById('foldersGrid');
+        if (Array.isArray(data.folders) && data.folders.length > 0) {
+          foldersGrid.innerHTML = data.folders.map((fld) => {
+            const filesHtml = (fld.files || []).length > 0
+              ? fld.files.map((f) => '<div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--cream-border);font-size:0.88rem;"><span>' + f.name + '</span><span style="color:var(--choco-muted);">' + f.size_kb + ' KB</span></div>').join('')
+              : '<div style="color:var(--choco-muted);font-size:0.85rem;">Folder kosong</div>';
+            return '<div style="background:var(--cream-soft);border:2px solid var(--cream-border);border-radius:14px;padding:16px;">' +
+              '<div style="font-weight:700;color:var(--choco-dark);margin-bottom:10px;">📁 ' + fld.folder + '</div>' +
+              filesHtml + '</div>';
+          }).join('');
+        } else if (Array.isArray(data.folders)) {
+          foldersGrid.innerHTML = '<div style="color:var(--choco-muted);font-size:0.95rem;">Belum ada folder hasil.</div>';
         }
       } catch (e) {
         rdpImg.classList.add('hidden');
