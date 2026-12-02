@@ -3,118 +3,531 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Trigger Otomasi Video n8n</title>
+  <title>Agent Generate Video AI — Sampein.id</title>
+  <script src="assets/lucide.min.js"></script>
   <style>
-    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    :root {
+      --cream-bg: #FAF6F0;
+      --cream-card: #FFFDF9;
+      --cream-soft: #F3ECE1;
+      --cream-border: #DFD1BE;
+      --choco-dark: #2C1A12;
+      --choco-main: #4E342E;
+      --choco-muted: #795548;
+      --choco-accent: #6D4C41;
+      --choco-hover: #3E2723;
+      --ok-bg: #E8F5E9;
+      --ok-text: #1B5E20;
+      --ok-border: #A5D6A7;
+      --err-bg: #FDECEA;
+      --err-text: #B71C1C;
+      --err-border: #F5C6CB;
+    }
+
+    * { box-sizing: border-box; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
+
     body {
-      margin: 0; min-height: 100vh; background: #0f172a; color: #e2e8f0; padding: 24px;
+      margin: 0;
+      min-height: 100vh;
+      background: var(--cream-bg);
+      color: var(--choco-dark);
+      padding: 36px 24px;
+      line-height: 1.65;
+      font-size: 18px;
     }
+
+    .hidden { display: none !important; }
+
+    /* Login Gate */
+    .login-wrap {
+      min-height: calc(100vh - 72px);
+      display: grid;
+      place-items: center;
+    }
+    .login-card {
+      width: 100%;
+      max-width: 480px;
+      background: var(--cream-card);
+      border: 2px solid var(--cream-border);
+      border-radius: 24px;
+      padding: 44px 36px;
+      box-shadow: 0 20px 50px rgba(62, 39, 35, 0.08);
+    }
+    .brand-icon {
+      width: 64px;
+      height: 64px;
+      border-radius: 18px;
+      background: var(--cream-soft);
+      border: 2px solid var(--cream-border);
+      display: grid;
+      place-items: center;
+      color: var(--choco-main);
+      margin-bottom: 24px;
+    }
+
+    /* Dashboard Layout */
+    .topbar {
+      max-width: 1280px;
+      margin: 0 auto 28px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .topbar-title {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .topbar-title h1 {
+      margin: 0;
+      font-size: 1.75rem;
+      color: var(--choco-dark);
+      letter-spacing: -0.02em;
+    }
+
     .container {
-      max-width: 1100px; margin: 0 auto; display: grid;
-      grid-template-columns: 380px 1fr; gap: 20px; align-items: start;
+      max-width: 1280px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 480px 1fr;
+      gap: 32px;
+      align-items: start;
     }
-    @media (max-width: 860px) { .container { grid-template-columns: 1fr; } }
+    @media (max-width: 980px) {
+      .container { grid-template-columns: 1fr; gap: 24px; }
+      body { padding: 24px 16px; font-size: 16px; }
+    }
+
     .card {
-      background: #1e293b; border: 1px solid #334155; border-radius: 16px; padding: 24px;
-      box-shadow: 0 20px 40px rgba(0,0,0,0.4);
+      background: var(--cream-card);
+      border: 2px solid var(--cream-border);
+      border-radius: 24px;
+      padding: 36px;
+      box-shadow: 0 16px 40px rgba(62, 39, 35, 0.06);
     }
-    h1, h2 { margin: 0 0 8px; font-size: 1.25rem; color: #f8fafc; }
-    p { margin: 0 0 18px; font-size: 0.88rem; color: #94a3b8; }
-    label { display: block; font-size: 0.82rem; margin-bottom: 6px; color: #cbd5e1; }
-    input, textarea {
-      width: 100%; padding: 10px 12px; border-radius: 10px;
-      border: 1px solid #475569; background: #0f172a; color: #f8fafc;
-      margin-bottom: 14px; font-size: 0.9rem;
+
+    h2 {
+      margin: 0 0 10px;
+      font-size: 1.45rem;
+      color: var(--choco-dark);
+      display: flex;
+      align-items: center;
+      gap: 12px;
     }
-    button {
-      width: 100%; padding: 11px; border: none; border-radius: 10px;
-      background: #ea580c; color: #fff; font-weight: 600; font-size: 0.92rem;
-      cursor: pointer; transition: background 0.2s;
+    .subtitle {
+      margin: 0 0 28px;
+      font-size: 1rem;
+      color: var(--choco-muted);
     }
-    button:hover { background: #c2410c; }
-    button:disabled { opacity: 0.6; cursor: not-allowed; }
-    .btn-secondary { background: #334155; margin-top: 8px; }
-    .btn-secondary:hover { background: #475569; }
+
+    label {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 1rem;
+      font-weight: 600;
+      margin-bottom: 10px;
+      color: var(--choco-main);
+    }
+
+    input[type="password"],
+    textarea {
+      width: 100%;
+      padding: 16px 18px;
+      border-radius: 14px;
+      border: 2px solid var(--cream-border);
+      background: var(--cream-bg);
+      color: var(--choco-dark);
+      margin-bottom: 24px;
+      font-size: 1rem;
+      line-height: 1.6;
+      transition: border-color 0.2s;
+    }
+    input[type="password"]:focus,
+    textarea:focus {
+      outline: none;
+      border-color: var(--choco-main);
+    }
+
+    /* Upload Dropzone */
+    .upload-box {
+      border: 2px dashed var(--choco-muted);
+      background: var(--cream-soft);
+      border-radius: 16px;
+      padding: 24px;
+      text-align: center;
+      cursor: pointer;
+      margin-bottom: 20px;
+      transition: background 0.2s, border-color 0.2s;
+    }
+    .upload-box:hover {
+      background: #EDE1D1;
+      border-color: var(--choco-dark);
+    }
+    .upload-box p {
+      margin: 10px 0 0;
+      font-size: 0.95rem;
+      color: var(--choco-muted);
+    }
+    .preview-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+    .preview-item {
+      position: relative;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 2px solid var(--cream-border);
+      aspect-ratio: 1;
+      background: var(--cream-soft);
+    }
+    .preview-item img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .remove-img {
+      position: absolute;
+      top: 6px;
+      right: 6px;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: none;
+      background: rgba(44, 26, 18, 0.85);
+      color: #fff;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      padding: 0;
+    }
+
+    /* Buttons */
+    .btn {
+      width: 100%;
+      padding: 16px 22px;
+      border: none;
+      border-radius: 14px;
+      background: var(--choco-main);
+      color: #FFFDF9;
+      font-weight: 700;
+      font-size: 1.05rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      transition: background 0.2s, transform 0.1s;
+    }
+    .btn:hover { background: var(--choco-hover); }
+    .btn:active { transform: scale(0.99); }
+    .btn:disabled { opacity: 0.6; cursor: not-allowed; }
+
+    .btn-secondary {
+      background: var(--cream-soft);
+      color: var(--choco-dark);
+      border: 2px solid var(--cream-border);
+      margin-top: 14px;
+    }
+    .btn-secondary:hover { background: #E6D9C7; }
+
+    .btn-logout {
+      width: auto;
+      padding: 10px 18px;
+      font-size: 0.92rem;
+    }
+
+    /* Status & Alerts */
     .status {
-      margin-top: 14px; padding: 10px 12px; border-radius: 10px;
-      font-size: 0.82rem; display: none; white-space: pre-wrap; word-break: break-word;
+      margin-top: 20px;
+      padding: 16px 18px;
+      border-radius: 14px;
+      font-size: 0.95rem;
+      display: none;
+      white-space: pre-wrap;
+      word-break: break-word;
     }
-    .status.ok { display: block; background: #064e3b; color: #a7f3d0; border: 1px solid #059669; }
-    .status.err { display: block; background: #7f1d1d; color: #fecaca; border: 1px solid #dc2626; }
+    .status.ok { display: block; background: var(--ok-bg); color: var(--ok-text); border: 2px solid var(--ok-border); }
+    .status.err { display: block; background: var(--err-bg); color: var(--err-text); border: 2px solid var(--err-border); }
+
     .badge {
-      display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 0.75rem;
-      font-weight: 600; background: #334155; color: #cbd5e1; margin-left: 8px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      background: var(--cream-soft);
+      color: var(--choco-muted);
+      border: 1px solid var(--cream-border);
+      margin-left: auto;
     }
-    .badge.running { background: #065f46; color: #6ee7b7; }
+    .badge.running {
+      background: var(--ok-bg);
+      color: var(--ok-text);
+      border-color: var(--ok-border);
+    }
+
+    /* Monitor */
     pre.logs {
-      background: #020617; border: 1px solid #334155; border-radius: 10px;
-      padding: 12px; height: 240px; overflow: auto; font-size: 0.78rem;
-      font-family: ui-monospace, monospace; color: #a7f3d0; white-space: pre-wrap;
-      margin: 0 0 16px;
+      background: #2C1A12;
+      border: 2px solid var(--choco-main);
+      border-radius: 16px;
+      padding: 20px;
+      height: 280px;
+      overflow: auto;
+      font-size: 0.88rem;
+      font-family: ui-monospace, Consolas, monospace;
+      color: #F5E6D3;
+      white-space: pre-wrap;
+      margin: 0 0 28px;
+      line-height: 1.6;
+    }
+
+    .rdp-frame {
+      width: 100%;
+      min-height: 300px;
+      border-radius: 16px;
+      border: 2px solid var(--cream-border);
+      background: var(--cream-soft);
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+    }
+    .rdp-placeholder {
+      padding: 40px 24px;
+      text-align: center;
+      color: var(--choco-muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
     }
     .rdp-img {
-      width: 100%; border-radius: 10px; border: 1px solid #334155;
-      background: #020617; min-height: 220px; object-fit: contain; display: block;
+      width: 100%;
+      display: block;
+      object-fit: contain;
     }
   </style>
 </head>
 <body>
-  <div class="container">
-    <div class="card">
-      <h1>Agent Generate Video AI</h1>
-      <p>Trigger workflow Kalodata &rarr; Gemini &rarr; WhatsApp via n8n.</p>
 
-      <form id="triggerForm">
-        <label for="webhookUrl">URL Webhook Trigger n8n</label>
-        <input type="url" id="webhookUrl" required
-          value="https://n8n.abdulrosyid.my.id/webhook/agent-video-trigger" />
-
-        <label for="statusUrl">URL Webhook Live Status n8n</label>
-        <input type="url" id="statusUrl" required
-          value="https://n8n.abdulrosyid.my.id/webhook/agent-video-status" />
-
-        <label for="phone">Nomor WhatsApp Tujuan</label>
-        <input type="text" id="phone" value="6282338520959" required />
-
-        <label for="note">Catatan / Custom Prompt (Opsional)</label>
-        <textarea id="note" rows="3" placeholder="Kosongkan untuk pakai default produk trending hari ini..."></textarea>
-
-        <button type="submit" id="submitBtn">Jalankan Otomasi Video</button>
-        <button type="button" id="refreshBtn" class="btn-secondary">Refresh Live Log &amp; Screenshot RDP</button>
+  <!-- Login Gate -->
+  <div id="loginView" class="login-wrap">
+    <div class="login-card">
+      <div class="brand-icon">
+        <i data-lucide="shield-check" style="width:32px;height:32px;"></i>
+      </div>
+      <h1 style="margin:0 0 8px;font-size:1.65rem;">Akses Otomasi Video</h1>
+      <p class="subtitle">Masukkan password untuk membuka panel kontrol &amp; live monitor.</p>
+      <form id="loginForm">
+        <label for="passwordInput"><i data-lucide="lock" style="width:18px;height:18px;"></i> Password</label>
+        <input type="password" id="passwordInput" placeholder="Masukkan password..." required autocomplete="current-password" />
+        <button type="submit" id="loginBtn" class="btn">
+          <i data-lucide="log-in" style="width:20px;height:20px;"></i> Masuk
+        </button>
       </form>
-
-      <div id="statusBox" class="status"></div>
-    </div>
-
-    <div class="card">
-      <h2>Live Monitor <span id="agentBadge" class="badge">idle</span></h2>
-      <p>Log eksekusi OpenCode &amp; screenshot desktop RDP server Nakama secara langsung.</p>
-
-      <label>Live Terminal Log</label>
-      <pre id="logsBox" class="logs">Belum ada log. Klik "Refresh Live Log" atau jalankan otomasi.</pre>
-
-      <label>Screenshot Desktop RDP</label>
-      <img id="rdpImg" class="rdp-img" alt="Screenshot RDP akan muncul di sini" />
+      <div id="loginStatus" class="status"></div>
     </div>
   </div>
 
+  <!-- Main Dashboard -->
+  <div id="appView" class="hidden">
+    <header class="topbar">
+      <div class="topbar-title">
+        <div class="brand-icon" style="margin:0;width:52px;height:52px;">
+          <i data-lucide="clapperboard" style="width:26px;height:26px;"></i>
+        </div>
+        <div>
+          <h1>Agent Generate Video AI</h1>
+          <p class="subtitle" style="margin:0;">Kalodata &rarr; Gemini Video &rarr; Multi-WhatsApp</p>
+        </div>
+      </div>
+      <button type="button" id="logoutBtn" class="btn btn-secondary btn-logout" style="margin:0;">
+        <i data-lucide="log-out" style="width:18px;height:18px;"></i> Keluar
+      </button>
+    </header>
+
+    <main class="container">
+      <!-- Control Panel -->
+      <section class="card">
+        <h2><i data-lucide="sliders-horizontal" style="width:24px;height:24px;"></i> Kontrol Eksekusi</h2>
+        <p class="subtitle">URL n8n &amp; daftar nomor WhatsApp dikelola aman di server.</p>
+
+        <form id="triggerForm">
+          <label for="customPrompt">
+            <i data-lucide="sparkles" style="width:18px;height:18px;"></i> Prompting Custom (Opsional)
+          </label>
+          <textarea id="customPrompt" rows="4" placeholder="Contoh: Buat video dengan gaya sinematik hangat, fokus pada fitur kamera, dan tambahkan karakter presenter..."></textarea>
+
+          <label>
+            <i data-lucide="image-plus" style="width:18px;height:18px;"></i> Upload Gambar Referensi (Maks. 3)
+          </label>
+          <div id="uploadBox" class="upload-box">
+            <i data-lucide="upload-cloud" style="width:36px;height:36px;color:var(--choco-main);"></i>
+            <p>Klik untuk pilih gambar karakter/referensi (JPG, PNG, WEBP &bull; Maks 3 file)</p>
+            <input type="file" id="imageInput" accept="image/jpeg,image/png,image/webp" multiple class="hidden" />
+          </div>
+          <div id="previewGrid" class="preview-grid hidden"></div>
+
+          <button type="submit" id="submitBtn" class="btn">
+            <i data-lucide="play" style="width:20px;height:20px;"></i> Jalankan Otomasi Video
+          </button>
+          <button type="button" id="refreshBtn" class="btn btn-secondary">
+            <i data-lucide="refresh-cw" style="width:20px;height:20px;"></i> Refresh Live Log &amp; Screenshot RDP
+          </button>
+        </form>
+
+        <div id="statusBox" class="status"></div>
+      </section>
+
+      <!-- Live Monitor -->
+      <section class="card">
+        <h2>
+          <i data-lucide="monitor" style="width:24px;height:24px;"></i> Live Monitor
+          <span id="agentBadge" class="badge">idle</span>
+        </h2>
+        <p class="subtitle">Pantau log eksekusi OpenCode dan tampilan desktop RDP secara langsung.</p>
+
+        <label><i data-lucide="terminal" style="width:18px;height:18px;"></i> Live Terminal Log</label>
+        <pre id="logsBox" class="logs">Belum ada log. Klik "Refresh Live Log" atau jalankan otomasi.</pre>
+
+        <label><i data-lucide="camera" style="width:18px;height:18px;"></i> Screenshot Desktop RDP</label>
+        <div class="rdp-frame">
+          <div id="rdpPlaceholder" class="rdp-placeholder">
+            <i data-lucide="monitor-off" style="width:44px;height:44px;"></i>
+            <strong>Preview RDP belum tersedia</strong>
+            <span>Klik "Refresh Live Log &amp; Screenshot RDP" atau jalankan otomasi untuk memuat tampilan desktop.</span>
+          </div>
+          <img id="rdpImg" class="rdp-img hidden" alt="Screenshot Desktop RDP" />
+        </div>
+      </section>
+    </main>
+  </div>
+
   <script>
-    const form = document.getElementById('triggerForm');
-    const btn = document.getElementById('submitBtn');
+    lucide.createIcons();
+
+    const loginView = document.getElementById('loginView');
+    const appView = document.getElementById('appView');
+    const loginForm = document.getElementById('loginForm');
+    const loginStatus = document.getElementById('loginStatus');
+    const logoutBtn = document.getElementById('logoutBtn');
+
+    const triggerForm = document.getElementById('triggerForm');
+    const submitBtn = document.getElementById('submitBtn');
     const refreshBtn = document.getElementById('refreshBtn');
     const statusBox = document.getElementById('statusBox');
     const logsBox = document.getElementById('logsBox');
     const rdpImg = document.getElementById('rdpImg');
+    const rdpPlaceholder = document.getElementById('rdpPlaceholder');
     const agentBadge = document.getElementById('agentBadge');
 
+    const uploadBox = document.getElementById('uploadBox');
+    const imageInput = document.getElementById('imageInput');
+    const previewGrid = document.getElementById('previewGrid');
+
+    let selectedFiles = [];
     let pollTimer = null;
 
-    async function fetchLiveStatus() {
-      const statusUrl = document.getElementById('statusUrl').value.trim();
+    async function checkSession() {
       try {
-        const res = await fetch('trigger.php?action=status&statusUrl=' + encodeURIComponent(statusUrl));
+        const res = await fetch('trigger.php?action=session');
         const data = await res.json();
-        const st = data.status || 'unknown';
+        if (data.authenticated) {
+          loginView.classList.add('hidden');
+          appView.classList.remove('hidden');
+          lucide.createIcons();
+        }
+      } catch (e) {
+        console.error(e);
+      }
+    }
+    checkSession();
+
+    loginForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const password = document.getElementById('passwordInput').value;
+      loginStatus.className = 'status';
+      try {
+        const res = await fetch('trigger.php?action=login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ password })
+        });
+        const data = await res.json();
+        if (res.ok && data.ok) {
+          loginView.classList.add('hidden');
+          appView.classList.remove('hidden');
+          lucide.createIcons();
+        } else {
+          throw new Error(data.error || 'Password salah');
+        }
+      } catch (err) {
+        loginStatus.className = 'status err';
+        loginStatus.textContent = err.message;
+      }
+    });
+
+    logoutBtn.addEventListener('click', async () => {
+      if (pollTimer) clearInterval(pollTimer);
+      await fetch('trigger.php?action=logout', { method: 'POST' });
+      location.reload();
+    });
+
+    uploadBox.addEventListener('click', () => imageInput.click());
+
+    imageInput.addEventListener('change', () => {
+      const files = Array.from(imageInput.files || []);
+      for (const f of files) {
+        if (selectedFiles.length >= 3) break;
+        selectedFiles.push(f);
+      }
+      imageInput.value = '';
+      renderPreviews();
+    });
+
+    function renderPreviews() {
+      previewGrid.innerHTML = '';
+      if (selectedFiles.length === 0) {
+        previewGrid.classList.add('hidden');
+        return;
+      }
+      previewGrid.classList.remove('hidden');
+      selectedFiles.forEach((file, idx) => {
+        const item = document.createElement('div');
+        item.className = 'preview-item';
+        const img = document.createElement('img');
+        img.src = URL.createObjectURL(file);
+        const rm = document.createElement('button');
+        rm.type = 'button';
+        rm.className = 'remove-img';
+        rm.innerHTML = '&times;';
+        rm.onclick = () => {
+          selectedFiles.splice(idx, 1);
+          renderPreviews();
+        };
+        item.appendChild(img);
+        item.appendChild(rm);
+        previewGrid.appendChild(item);
+      });
+    }
+
+    async function fetchLiveStatus() {
+      try {
+        const res = await fetch('trigger.php?action=status');
+        if (res.status === 401) {
+          location.reload();
+          return;
+        }
+        const data = await res.json();
+        const st = data.status || 'idle';
         agentBadge.textContent = st;
         agentBadge.className = 'badge ' + (st === 'running' ? 'running' : '');
 
@@ -124,31 +537,34 @@
         }
         if (data.screenshot_base64) {
           rdpImg.src = 'data:image/png;base64,' + data.screenshot_base64;
+          rdpImg.classList.remove('hidden');
+          rdpPlaceholder.classList.add('hidden');
+        } else {
+          rdpImg.classList.add('hidden');
+          rdpPlaceholder.classList.remove('hidden');
         }
       } catch (e) {
-        console.error('Status fetch error:', e);
+        rdpImg.classList.add('hidden');
+        rdpPlaceholder.classList.remove('hidden');
       }
     }
 
     refreshBtn.addEventListener('click', fetchLiveStatus);
 
-    form.addEventListener('submit', async (e) => {
+    triggerForm.addEventListener('submit', async (e) => {
       e.preventDefault();
-      const webhookUrl = document.getElementById('webhookUrl').value.trim();
-      const phone = document.getElementById('phone').value.trim();
-      const note = document.getElementById('note').value.trim();
-
-      btn.disabled = true;
-      btn.textContent = 'Mengirim trigger ke n8n...';
+      submitBtn.disabled = true;
+      submitBtn.innerHTML = '<i data-lucide="loader-2" style="width:20px;height:20px;"></i> Mengirim trigger...';
+      lucide.createIcons();
       statusBox.className = 'status';
       statusBox.textContent = '';
 
       try {
-        const res = await fetch('trigger.php', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ webhookUrl, phone, note })
-        });
+        const fd = new FormData();
+        fd.append('custom_prompt', document.getElementById('customPrompt').value.trim());
+        selectedFiles.slice(0, 3).forEach((f) => fd.append('images[]', f));
+
+        const res = await fetch('trigger.php', { method: 'POST', body: fd });
         const data = await res.json();
         if (res.ok && data.ok) {
           statusBox.className = 'status ok';
@@ -163,8 +579,9 @@
         statusBox.className = 'status err';
         statusBox.textContent = 'Error: ' + err.message;
       } finally {
-        btn.disabled = false;
-        btn.textContent = 'Jalankan Otomasi Video';
+        submitBtn.disabled = false;
+        submitBtn.innerHTML = '<i data-lucide="play" style="width:20px;height:20px;"></i> Jalankan Otomasi Video';
+        lucide.createIcons();
       }
     });
   </script>
