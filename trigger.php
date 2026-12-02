@@ -174,6 +174,33 @@ if ($action === 'save_draft' && $method === 'POST') {
     exit;
 }
 
+if ($action === 'media' && $method === 'GET') {
+    $type = ($_GET['type'] ?? 'image') === 'video' ? 'video' : 'image';
+    $mediaUrl = $config['webhook_media_url'] ?? '';
+    if (!filter_var($mediaUrl, FILTER_VALIDATE_URL)) {
+        http_response_code(500);
+        exit;
+    }
+
+    $target = $mediaUrl . '?type=' . $type;
+    $ch = curl_init($target);
+    curl_setopt_array($ch, [
+        CURLOPT_RETURNTRANSFER => true,
+        CURLOPT_TIMEOUT => 30,
+    ]);
+    $bin = curl_exec($ch);
+    $httpCode = (int) curl_getinfo($ch, CURLINFO_HTTP_CODE);
+    curl_close($ch);
+
+    if ($httpCode >= 200 && $httpCode < 300 && $bin !== false) {
+        header('Content-Type: ' . ($type === 'video' ? 'video/mp4' : 'image/jpeg'));
+        echo $bin;
+    } else {
+        http_response_code(404);
+    }
+    exit;
+}
+
 if ($action === 'status' && $method === 'GET') {
     $statusUrl = $config['webhook_status_url'] ?? '';
     if (!filter_var($statusUrl, FILTER_VALIDATE_URL)) {
