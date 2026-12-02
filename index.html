@@ -37,6 +37,22 @@
       overflow-x: hidden;
     }
 
+    @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+    .spin { animation: spin 1s linear infinite; }
+    .running-banner {
+      max-width: 1280px;
+      margin: 0 auto 24px;
+      padding: 16px 22px;
+      border-radius: 16px;
+      background: var(--ok-bg);
+      border: 2px solid var(--ok-border);
+      color: var(--ok-text);
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      font-weight: 600;
+      font-size: 1rem;
+    }
     .hidden { display: none !important; }
 
     /* Login Gate */
@@ -364,6 +380,11 @@
       </button>
     </header>
 
+    <div id="runningBanner" class="running-banner hidden">
+      <i data-lucide="loader-2" class="spin" style="width:22px;height:22px;flex-shrink:0;"></i>
+      <span>Otomasi sedang berjalan di server Nakama. Input dikunci sementara hingga proses selesai.</span>
+    </div>
+
     <main class="container">
       <!-- Control Panel -->
       <section class="card">
@@ -501,6 +522,15 @@
       submitBtn.disabled = locked;
       uploadBox.style.pointerEvents = locked ? 'none' : 'auto';
       uploadBox.style.opacity = locked ? '0.6' : '1';
+      const banner = document.getElementById('runningBanner');
+      if (locked) {
+        banner.classList.remove('hidden');
+        submitBtn.innerHTML = '<i data-lucide="loader-2" class="spin" style="width:20px;height:20px;"></i> Berjalan...';
+      } else {
+        banner.classList.add('hidden');
+        submitBtn.innerHTML = '<i data-lucide="play" style="width:20px;height:20px;"></i> Jalankan';
+      }
+      lucide.createIcons();
       renderPreviews();
     }
 
