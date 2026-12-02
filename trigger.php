@@ -16,13 +16,16 @@ const APP_PASSWORD = 'automation-by-irham';
 const MAX_IMAGES = 3;
 const MAX_FILE_BYTES = 5 * 1024 * 1024; // 5 MB
 
-function loadConfig(): array {
-    $path = __DIR__ . '/config.json';
+function loadJsonFile(string $path): array {
     if (!is_file($path)) {
         return [];
     }
     $data = json_decode((string) file_get_contents($path), true);
     return is_array($data) ? $data : [];
+}
+
+function saveJsonFile(string $path, array $data): void {
+    file_put_contents($path, json_encode($data, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES));
 }
 
 function isAuthenticated(): bool {
@@ -35,6 +38,78 @@ function requireAuth(): void {
         echo json_encode(['ok' => false, 'error' => 'Unauthorized. Silakan login terlebih dahulu.']);
         exit;
     }
+}
+
+function handleImageUploads(array $existingUrls): array {
+    $imageUrls = array_values(array_filter($existingUrls, static fn($u) => is_string($u) && filter_var($u, FILTER_VALIDATE_URL)));
+
+    if (!empty($_FILES['images']) && is_array($_FILES['images']['name'])) {
+        $newCount = count(array_filter($_FILES['images']['error'], static fn($e) => $e !== UPLOAD_ERR_NO_FILE));
+        if (count($imageUrls) + $newCount > MAX_IMAGES) {
+            http_response_code(400);
+            echo json_encode(['ok' => false, 'error' => 'Total maksimal ' . MAX_IMAGES . ' gambar yang diizinkan.']);
+            exit;
+        }
+
+        $uploadDir = __DIR__ . '/uploads';
+        if (!is_dir($uploadDir)) {
+            mkdir($uploadDir, 0755, true);
+        }
+
+        $allowedMimes = [
+            'image/jpeg' => 'jpg',
+            'image/png' => 'png',
+            'image/webp' => 'webp',
+        ];
+        $finfo = finfo_open(FILEINFO_MIME_TYPE);
+
+        $scheme = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') ? 'https' : 'http';
+        $host = $_SERVER['HTTP_HOST'] ?? 'localhost';
+        $basePath = rtrim(dirname($_SERVER['SCRIPT_NAME'] ?? ''), '/\\');
+
+        $count = count($_FILES['images']['name']);
+        for ($i = 0; $i < $count; $i++) {
+            $err = $_FILES['images']['error'][$i] ?? UPLOAD_ERR_NO_FILE;
+            if ($err === UPLOAD_ERR_NO_FILE) {
+                continue;
+            }
+            if ($err !== UPLOAD_ERR_OK) {
+                http_response_code(400);
+                echo json_encode(['ok' => false, 'error' => 'Gagal upload salah satu gambar.']);
+                exit;
+            }
+            $size = (int) ($_FILES['images']['size'][$i] ?? 0);
+            if ($size <= 0 || $size > MAX_FILE_BYTES) {
+                http_response_code(400);
+                echo json_encode(['ok' => false, 'error' => 'Ukuran gambar maksimal 5 MB per file.']);
+                exit;
+            }
+
+            $tmpName = (string) $_FILES['images']['tmp_name'][$i];
+            $mime = $finfo ? (string) finfo_file($finfo, $tmpName) : '';
+            if (!isset($allowedMimes[$mime])) {
+                http_response_code(400);
+                echo json_encode(['ok' => false, 'error' => 'Format gambar harus JPG, PNG, atau WEBP.']);
+                exit;
+            }
+
+            $filename = date('Ymd_His') . '_' . bin2hex(random_bytes(4)) . '.' . $allowedMimes[$mime];
+            $dest = $uploadDir . '/' . $filename;
+            if (!move_uploaded_file($tmpName, $dest)) {
+                http_response_code(500);
+                echo json_encode(['ok' => false, 'error' => 'Gagal menyimpan file gambar.']);
+                exit;
+            }
+
+            $imageUrls[] = $scheme . '://' . $host . $basePath . '/uploads/' . $filename;
+        }
+
+        if ($finfo) {
+            finfo_close($finfo);
+        }
+    }
+
+    return array_slice($imageUrls, 0, MAX_IMAGES);
 }
 
 $action = $_GET['action'] ?? '';
@@ -67,7 +142,37 @@ if ($action === 'logout' && $method === 'POST') {
 }
 
 requireAuth();
-$config = loadConfig();
+$config = loadJsonFile(__DIR__ . '/config.json');
+$draftPath = __DIR__ . '/draft.json';
+
+if ($action === 'draft' && $method === 'GET') {
+    $draft = loadJsonFile($draftPath);
+    echo json_encode([
+        'ok' => true,
+        'custom_prompt' => $draft['custom_prompt'] ?? '',
+        'image_urls' => $draft['image_urls'] ?? [],
+    ]);
+    exit;
+}
+
+if ($action === 'save_draft' && $method === 'POST') {
+    $customPrompt = isset($_POST['custom_prompt']) ? trim((string) $_POST['custom_prompt']) : '';
+    $existing = isset($_POST['existing_urls']) ? json_decode((string) $_POST['existing_urls'], true) : [];
+    $imageUrls = handleImageUploads(is_array($existing) ? $existing : []);
+
+    saveJsonFile($draftPath, [
+        'custom_prompt' => $customPrompt,
+        'image_urls' => $imageUrls,
+        'updated_at' => date('c'),
+    ]);
+
+    echo json_encode([
+        'ok' => true,
+        'custom_prompt' => $customPrompt,
+        'image_urls' => $imageUrls,
+    ]);
+    exit;
+}
 
 if ($action === 'status' && $method === 'GET') {
     $statusUrl = $config['webhook_status_url'] ?? '';
@@ -113,72 +218,14 @@ if (!filter_var($webhookUrl, FILTER_VALIDATE_URL)) {
 }
 
 $customPrompt = isset($_POST['custom_prompt']) ? trim((string) $_POST['custom_prompt']) : '';
-$imageUrls = [];
+$existing = isset($_POST['existing_urls']) ? json_decode((string) $_POST['existing_urls'], true) : [];
+$imageUrls = handleImageUploads(is_array($existing) ? $existing : []);
 
-if (!empty($_FILES['images']) && is_array($_FILES['images']['name'])) {
-    $count = count($_FILES['images']['name']);
-    if ($count > MAX_IMAGES) {
-        http_response_code(400);
-        echo json_encode(['ok' => false, 'error' => 'Maksimal ' . MAX_IMAGES . ' gambar yang diizinkan.']);
-        exit;
-    }
-
-    $uploadDir = __DIR__ . '/uploads';
-    if (!is_dir($uploadDir)) {
-        mkdir($uploadDir, 0755, true);
-    }
-
-    $allowedMimes = [
-        'image/jpeg' => 'jpg',
-        'image/png' => 'png',
-        'image/webp' => 'webp',
-    ];
-    $finfo = finfo_open(FILEINFO_MIME_TYPE);
-
-    $scheme = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') ? 'https' : 'http';
-    $host = $_SERVER['HTTP_HOST'] ?? 'localhost';
-    $basePath = rtrim(dirname($_SERVER['SCRIPT_NAME'] ?? ''), '/\\');
-
-    for ($i = 0; $i < $count; $i++) {
-        $err = $_FILES['images']['error'][$i] ?? UPLOAD_ERR_NO_FILE;
-        if ($err === UPLOAD_ERR_NO_FILE) {
-            continue;
-        }
-        if ($err !== UPLOAD_ERR_OK) {
-            http_response_code(400);
-            echo json_encode(['ok' => false, 'error' => 'Gagal upload salah satu gambar.']);
-            exit;
-        }
-        $size = (int) ($_FILES['images']['size'][$i] ?? 0);
-        if ($size <= 0 || $size > MAX_FILE_BYTES) {
-            http_response_code(400);
-            echo json_encode(['ok' => false, 'error' => 'Ukuran gambar maksimal 5 MB per file.']);
-            exit;
-        }
-
-        $tmpName = (string) $_FILES['images']['tmp_name'][$i];
-        $mime = $finfo ? (string) finfo_file($finfo, $tmpName) : '';
-        if (!isset($allowedMimes[$mime])) {
-            http_response_code(400);
-            echo json_encode(['ok' => false, 'error' => 'Format gambar harus JPG, PNG, atau WEBP.']);
-            exit;
-        }
-
-        $filename = date('Ymd_His') . '_' . bin2hex(random_bytes(4)) . '.' . $allowedMimes[$mime];
-        $dest = $uploadDir . '/' . $filename;
-        if (!move_uploaded_file($tmpName, $dest)) {
-            http_response_code(500);
-            echo json_encode(['ok' => false, 'error' => 'Gagal menyimpan file gambar.']);
-            exit;
-        }
-
-        $imageUrls[] = $scheme . '://' . $host . $basePath . '/uploads/' . $filename;
-    }
-
-    if ($finfo) {
-        finfo_close($finfo);
-    }
-}
+saveJsonFile($draftPath, [
+    'custom_prompt' => $customPrompt,
+    'image_urls' => $imageUrls,
+    'updated_at' => date('c'),
+]);
 
 $payload = json_encode([
     'custom_prompt' => $customPrompt,

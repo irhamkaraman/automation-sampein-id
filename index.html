@@ -376,9 +376,14 @@
           </div>
           <div id="previewGrid" class="preview-grid hidden"></div>
 
-          <button type="submit" id="submitBtn" class="btn">
-            <i data-lucide="play" style="width:20px;height:20px;"></i> Jalankan Otomasi Video
-          </button>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px;">
+            <button type="button" id="saveBtn" class="btn btn-secondary" style="margin:0;">
+              <i data-lucide="save" style="width:20px;height:20px;"></i> Simpan Draft
+            </button>
+            <button type="submit" id="submitBtn" class="btn">
+              <i data-lucide="play" style="width:20px;height:20px;"></i> Jalankan
+            </button>
+          </div>
           <button type="button" id="refreshBtn" class="btn btn-secondary">
             <i data-lucide="refresh-cw" style="width:20px;height:20px;"></i> Refresh Live Log &amp; Screenshot RDP
           </button>
@@ -421,6 +426,8 @@
     const logoutBtn = document.getElementById('logoutBtn');
 
     const triggerForm = document.getElementById('triggerForm');
+    const customPromptEl = document.getElementById('customPrompt');
+    const saveBtn = document.getElementById('saveBtn');
     const submitBtn = document.getElementById('submitBtn');
     const refreshBtn = document.getElementById('refreshBtn');
     const statusBox = document.getElementById('statusBox');
@@ -433,8 +440,44 @@
     const imageInput = document.getElementById('imageInput');
     const previewGrid = document.getElementById('previewGrid');
 
+    let savedUrls = [];
     let selectedFiles = [];
+    let isLocked = false;
     let pollTimer = null;
+
+    function setFormLocked(locked) {
+      isLocked = locked;
+      customPromptEl.disabled = locked;
+      imageInput.disabled = locked;
+      saveBtn.disabled = locked;
+      submitBtn.disabled = locked;
+      uploadBox.style.pointerEvents = locked ? 'none' : 'auto';
+      uploadBox.style.opacity = locked ? '0.6' : '1';
+      renderPreviews();
+    }
+
+    async function loadDraft() {
+      try {
+        const res = await fetch('trigger.php?action=draft');
+        if (!res.ok) return;
+        const data = await res.json();
+        if (typeof data.custom_prompt === 'string') {
+          customPromptEl.value = data.custom_prompt;
+        }
+        if (Array.isArray(data.image_urls)) {
+          savedUrls = data.image_urls;
+          renderPreviews();
+        }
+      } catch (e) {
+        console.error(e);
+      }
+    }
+
+    function startPolling() {
+      if (pollTimer) clearInterval(pollTimer);
+      fetchLiveStatus();
+      pollTimer = setInterval(fetchLiveStatus, 3000);
+    }
 
     async function checkSession() {
       try {
@@ -444,6 +487,8 @@
           loginView.classList.add('hidden');
           appView.classList.remove('hidden');
           lucide.createIcons();
+          await loadDraft();
+          startPolling();
         }
       } catch (e) {
         console.error(e);
@@ -466,6 +511,8 @@
           loginView.classList.add('hidden');
           appView.classList.remove('hidden');
           lucide.createIcons();
+          await loadDraft();
+          startPolling();
         } else {
           throw new Error(data.error || 'Password salah');
         }
@@ -481,12 +528,14 @@
       location.reload();
     });
 
-    uploadBox.addEventListener('click', () => imageInput.click());
+    uploadBox.addEventListener('click', () => {
+      if (!isLocked) imageInput.click();
+    });
 
     imageInput.addEventListener('change', () => {
       const files = Array.from(imageInput.files || []);
       for (const f of files) {
-        if (selectedFiles.length >= 3) break;
+        if (savedUrls.length + selectedFiles.length >= 3) break;
         selectedFiles.push(f);
       }
       imageInput.value = '';
@@ -495,26 +544,49 @@
 
     function renderPreviews() {
       previewGrid.innerHTML = '';
-      if (selectedFiles.length === 0) {
+      if (savedUrls.length === 0 && selectedFiles.length === 0) {
         previewGrid.classList.add('hidden');
         return;
       }
       previewGrid.classList.remove('hidden');
+
+      savedUrls.forEach((url, idx) => {
+        const item = document.createElement('div');
+        item.className = 'preview-item';
+        const img = document.createElement('img');
+        img.src = url;
+        item.appendChild(img);
+        if (!isLocked) {
+          const rm = document.createElement('button');
+          rm.type = 'button';
+          rm.className = 'remove-img';
+          rm.innerHTML = '&times;';
+          rm.onclick = () => {
+            savedUrls.splice(idx, 1);
+            renderPreviews();
+          };
+          item.appendChild(rm);
+        }
+        previewGrid.appendChild(item);
+      });
+
       selectedFiles.forEach((file, idx) => {
         const item = document.createElement('div');
         item.className = 'preview-item';
         const img = document.createElement('img');
         img.src = URL.createObjectURL(file);
-        const rm = document.createElement('button');
-        rm.type = 'button';
-        rm.className = 'remove-img';
-        rm.innerHTML = '&times;';
-        rm.onclick = () => {
-          selectedFiles.splice(idx, 1);
-          renderPreviews();
-        };
         item.appendChild(img);
-        item.appendChild(rm);
+        if (!isLocked) {
+          const rm = document.createElement('button');
+          rm.type = 'button';
+          rm.className = 'remove-img';
+          rm.innerHTML = '&times;';
+          rm.onclick = () => {
+            selectedFiles.splice(idx, 1);
+            renderPreviews();
+          };
+          item.appendChild(rm);
+        }
         previewGrid.appendChild(item);
       });
     }
@@ -530,6 +602,7 @@
         const st = data.status || 'idle';
         agentBadge.textContent = st;
         agentBadge.className = 'badge ' + (st === 'running' ? 'running' : '');
+        setFormLocked(st === 'running');
 
         if (data.logs) {
           logsBox.textContent = data.logs;
@@ -551,8 +624,38 @@
 
     refreshBtn.addEventListener('click', fetchLiveStatus);
 
+    saveBtn.addEventListener('click', async () => {
+      if (isLocked) return;
+      saveBtn.disabled = true;
+      statusBox.className = 'status';
+      try {
+        const fd = new FormData();
+        fd.append('custom_prompt', customPromptEl.value.trim());
+        fd.append('existing_urls', JSON.stringify(savedUrls));
+        selectedFiles.forEach((f) => fd.append('images[]', f));
+
+        const res = await fetch('trigger.php?action=save_draft', { method: 'POST', body: fd });
+        const data = await res.json();
+        if (res.ok && data.ok) {
+          savedUrls = data.image_urls || [];
+          selectedFiles = [];
+          renderPreviews();
+          statusBox.className = 'status ok';
+          statusBox.textContent = 'Draft prompt & gambar berhasil disimpan!';
+        } else {
+          throw new Error(data.error || 'Gagal menyimpan draft');
+        }
+      } catch (err) {
+        statusBox.className = 'status err';
+        statusBox.textContent = 'Error: ' + err.message;
+      } finally {
+        saveBtn.disabled = isLocked;
+      }
+    });
+
     triggerForm.addEventListener('submit', async (e) => {
       e.preventDefault();
+      if (isLocked) return;
       submitBtn.disabled = true;
       submitBtn.innerHTML = '<i data-lucide="loader-2" style="width:20px;height:20px;"></i> Mengirim trigger...';
       lucide.createIcons();
@@ -561,17 +664,19 @@
 
       try {
         const fd = new FormData();
-        fd.append('custom_prompt', document.getElementById('customPrompt').value.trim());
-        selectedFiles.slice(0, 3).forEach((f) => fd.append('images[]', f));
+        fd.append('custom_prompt', customPromptEl.value.trim());
+        fd.append('existing_urls', JSON.stringify(savedUrls));
+        selectedFiles.forEach((f) => fd.append('images[]', f));
 
         const res = await fetch('trigger.php', { method: 'POST', body: fd });
         const data = await res.json();
         if (res.ok && data.ok) {
+          savedUrls = data.image_urls || [];
+          selectedFiles = [];
+          renderPreviews();
           statusBox.className = 'status ok';
           statusBox.textContent = 'Berhasil ditrigger! Memantau live progress...';
-          fetchLiveStatus();
-          if (pollTimer) clearInterval(pollTimer);
-          pollTimer = setInterval(fetchLiveStatus, 3000);
+          startPolling();
         } else {
           throw new Error(data.error || 'Gagal menghubungi n8n');
         }
@@ -579,8 +684,8 @@
         statusBox.className = 'status err';
         statusBox.textContent = 'Error: ' + err.message;
       } finally {
-        submitBtn.disabled = false;
-        submitBtn.innerHTML = '<i data-lucide="play" style="width:20px;height:20px;"></i> Jalankan Otomasi Video';
+        submitBtn.disabled = isLocked;
+        submitBtn.innerHTML = '<i data-lucide="play" style="width:20px;height:20px;"></i> Jalankan';
         lucide.createIcons();
       }
     });
