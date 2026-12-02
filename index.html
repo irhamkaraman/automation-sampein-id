@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Trigger Otomasi Video n8n</title>
+  <style>
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body {
+      margin: 0; min-height: 100vh; display: grid; place-items: center;
+      background: #0f172a; color: #e2e8f0; padding: 20px;
+    }
+    .card {
+      width: 100%; max-width: 520px; background: #1e293b;
+      border: 1px solid #334155; border-radius: 16px; padding: 28px;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.4);
+    }
+    h1 { margin: 0 0 8px; font-size: 1.35rem; color: #f8fafc; }
+    p { margin: 0 0 20px; font-size: 0.9rem; color: #94a3b8; }
+    label { display: block; font-size: 0.85rem; margin-bottom: 6px; color: #cbd5e1; }
+    input, textarea {
+      width: 100%; padding: 10px 12px; border-radius: 10px;
+      border: 1px solid #475569; background: #0f172a; color: #f8fafc;
+      margin-bottom: 16px; font-size: 0.92rem;
+    }
+    button {
+      width: 100%; padding: 12px; border: none; border-radius: 10px;
+      background: #ea580c; color: #fff; font-weight: 600; font-size: 0.95rem;
+      cursor: pointer; transition: background 0.2s;
+    }
+    button:hover { background: #c2410c; }
+    button:disabled { opacity: 0.6; cursor: not-allowed; }
+    .status {
+      margin-top: 16px; padding: 12px; border-radius: 10px;
+      font-size: 0.85rem; display: none; white-space: pre-wrap; word-break: break-word;
+    }
+    .status.ok { display: block; background: #064e3b; color: #a7f3d0; border: 1px solid #059669; }
+    .status.err { display: block; background: #7f1d1d; color: #fecaca; border: 1px solid #dc2626; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>Agent Generate Video AI</h1>
+    <p>Trigger workflow otomasi video Kalodata &rarr; Gemini &rarr; WhatsApp via n8n.</p>
+
+    <form id="triggerForm">
+      <label for="webhookUrl">URL Webhook n8n</label>
+      <input type="url" id="webhookUrl" required
+        placeholder="https://n8n.abdulrosyid.my.id/webhook/..." />
+
+      <label for="phone">Nomor WhatsApp Tujuan</label>
+      <input type="text" id="phone" value="6282338520959" required />
+
+      <label for="note">Catatan / Custom Prompt (Opsional)</label>
+      <textarea id="note" rows="3" placeholder="Kosongkan untuk pakai default produk trending hari ini..."></textarea>
+
+      <button type="submit" id="submitBtn">Jalankan Otomasi Video</button>
+    </form>
+
+    <div id="statusBox" class="status"></div>
+  </div>
+
+  <script>
+    const form = document.getElementById('triggerForm');
+    const btn = document.getElementById('submitBtn');
+    const statusBox = document.getElementById('statusBox');
+
+    // Simpan URL webhook terakhir di localStorage browser
+    const savedUrl = localStorage.getItem('n8n_webhook_url');
+    if (savedUrl) document.getElementById('webhookUrl').value = savedUrl;
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const webhookUrl = document.getElementById('webhookUrl').value.trim();
+      const phone = document.getElementById('phone').value.trim();
+      const note = document.getElementById('note').value.trim();
+
+      localStorage.setItem('n8n_webhook_url', webhookUrl);
+
+      btn.disabled = true;
+      btn.textContent = 'Mengirim trigger ke n8n...';
+      statusBox.className = 'status';
+      statusBox.textContent = '';
+
+      try {
+        const res = await fetch('trigger.php', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ webhookUrl, phone, note })
+        });
+        const data = await res.json();
+        if (res.ok && data.ok) {
+          statusBox.className = 'status ok';
+          statusBox.textContent = 'Berhasil ditrigger! Status HTTP: ' + data.http_code + '\n' + (data.response || '');
+        } else {
+          throw new Error(data.error || 'Gagal menghubungi n8n');
+        }
+      } catch (err) {
+        statusBox.className = 'status err';
+        statusBox.textContent = 'Error: ' + err.message;
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Jalankan Otomasi Video';
+      }
+    });
+  </script>
+</body>
+</html>
