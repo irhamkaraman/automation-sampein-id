@@ -446,11 +446,22 @@
 
     <section class="card" style="max-width:1280px;margin:28px auto 0;">
       <h2><i data-lucide="folder-open" style="width:24px;height:24px;"></i> Arsip Folder Project</h2>
-      <p class="subtitle">Daftar folder dan file hasil di <code>/home/irham/projects/kalodata-video</code> (kecuali file server &amp; <code>.sh</code>).</p>
+      <p class="subtitle">Klik file di bawah untuk melihat preview gambar, video, atau isi JSON-nya.</p>
       <div id="foldersGrid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px;">
         <div style="color:var(--choco-muted);font-size:0.95rem;">Memuat daftar folder...</div>
       </div>
     </section>
+  </div>
+
+  <!-- Modal Preview File -->
+  <div id="fileModal" class="hidden" style="position:fixed;inset:0;background:rgba(44,26,18,0.65);z-index:999;display:grid;place-items:center;padding:20px;">
+    <div style="width:100%;max-width:760px;max-height:90vh;overflow:auto;background:var(--cream-card);border:2px solid var(--cream-border);border-radius:20px;padding:24px;box-shadow:0 24px 60px rgba(0,0,0,0.35);">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:16px;">
+        <h2 id="modalTitle" style="margin:0;font-size:1.2rem;word-break:break-all;">Preview File</h2>
+        <button type="button" id="closeModalBtn" class="btn btn-secondary" style="width:auto;padding:8px 14px;margin:0;">Tutup &times;</button>
+      </div>
+      <div id="modalBody"></div>
+    </div>
   </div>
 
   <script>
@@ -687,7 +698,7 @@
         if (Array.isArray(data.folders) && data.folders.length > 0) {
           foldersGrid.innerHTML = data.folders.map((fld) => {
             const filesHtml = (fld.files || []).length > 0
-              ? fld.files.map((f) => '<div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--cream-border);font-size:0.88rem;"><span>' + f.name + '</span><span style="color:var(--choco-muted);">' + f.size_kb + ' KB</span></div>').join('')
+              ? fld.files.map((f) => '<button type="button" onclick="openFileModal(\'' + fld.folder + '\',\'' + f.name + '\')" style="width:100%;background:transparent;border:none;border-bottom:1px solid var(--cream-border);display:flex;justify-content:space-between;padding:8px 4px;font-size:0.9rem;color:var(--choco-dark);cursor:pointer;text-align:left;"><span>' + f.name + '</span><span style="color:var(--choco-muted);">' + f.size_kb + ' KB</span></button>').join('')
               : '<div style="color:var(--choco-muted);font-size:0.85rem;">Folder kosong</div>';
             return '<div style="background:var(--cream-soft);border:2px solid var(--cream-border);border-radius:14px;padding:16px;">' +
               '<div style="font-weight:700;color:var(--choco-dark);margin-bottom:10px;">📁 ' + fld.folder + '</div>' +
@@ -701,6 +712,46 @@
         rdpPlaceholder.classList.remove('hidden');
       }
     }
+
+    const fileModal = document.getElementById('fileModal');
+    const modalTitle = document.getElementById('modalTitle');
+    const modalBody = document.getElementById('modalBody');
+    document.getElementById('closeModalBtn').onclick = () => {
+      fileModal.classList.add('hidden');
+      modalBody.innerHTML = '';
+    };
+    fileModal.onclick = (e) => {
+      if (e.target === fileModal) {
+        fileModal.classList.add('hidden');
+        modalBody.innerHTML = '';
+      }
+    };
+
+    window.openFileModal = async (folder, filename) => {
+      const relPath = folder + '/' + filename;
+      const url = 'trigger.php?action=media&path=' + encodeURIComponent(relPath) + '&t=' + Date.now();
+      const ext = filename.split('.').pop().toLowerCase();
+      modalTitle.textContent = relPath;
+      modalBody.innerHTML = '<div style="color:var(--choco-muted);">Memuat...</div>';
+      fileModal.classList.remove('hidden');
+
+      if (['jpg', 'jpeg', 'png', 'webp'].includes(ext)) {
+        modalBody.innerHTML = '<img src="' + url + '" style="width:100%;border-radius:12px;border:2px solid var(--cream-border);" />';
+      } else if (['mp4', 'webm'].includes(ext)) {
+        modalBody.innerHTML = '<video src="' + url + '" controls autoplay style="width:100%;border-radius:12px;background:#000;"></video>';
+      } else {
+        try {
+          const res = await fetch(url);
+          const txt = await res.text();
+          let formatted = txt;
+          try { formatted = JSON.stringify(JSON.parse(txt), null, 2); } catch (_) {}
+          modalBody.innerHTML = '<pre class="logs" style="height:auto;max-height:60vh;margin:0;"></pre>';
+          modalBody.querySelector('pre').textContent = formatted;
+        } catch (err) {
+          modalBody.innerHTML = '<div class="status err" style="display:block;">Gagal memuat file.</div>';
+        }
+      }
+    };
 
     refreshBtn.addEventListener('click', fetchLiveStatus);
 

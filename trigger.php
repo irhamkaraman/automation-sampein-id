@@ -175,14 +175,32 @@ if ($action === 'save_draft' && $method === 'POST') {
 }
 
 if ($action === 'media' && $method === 'GET') {
-    $type = ($_GET['type'] ?? 'image') === 'video' ? 'video' : 'image';
     $mediaUrl = $config['webhook_media_url'] ?? '';
     if (!filter_var($mediaUrl, FILTER_VALIDATE_URL)) {
         http_response_code(500);
         exit;
     }
 
-    $target = $mediaUrl . '?type=' . $type;
+    $path = isset($_GET['path']) ? trim((string) $_GET['path']) : '';
+    if ($path !== '') {
+        $target = $mediaUrl . '?path=' . rawurlencode($path);
+        $ext = strtolower(pathinfo($path, PATHINFO_EXTENSION));
+        $mimeMap = [
+            'json' => 'application/json; charset=utf-8',
+            'mp4' => 'video/mp4',
+            'webm' => 'video/webm',
+            'png' => 'image/png',
+            'jpg' => 'image/jpeg',
+            'jpeg' => 'image/jpeg',
+            'webp' => 'image/webp',
+        ];
+        $contentType = $mimeMap[$ext] ?? 'application/octet-stream';
+    } else {
+        $type = ($_GET['type'] ?? 'image') === 'video' ? 'video' : 'image';
+        $target = $mediaUrl . '?type=' . $type;
+        $contentType = $type === 'video' ? 'video/mp4' : 'image/jpeg';
+    }
+
     $ch = curl_init($target);
     curl_setopt_array($ch, [
         CURLOPT_RETURNTRANSFER => true,
@@ -193,7 +211,7 @@ if ($action === 'media' && $method === 'GET') {
     curl_close($ch);
 
     if ($httpCode >= 200 && $httpCode < 300 && $bin !== false) {
-        header('Content-Type: ' . ($type === 'video' ? 'video/mp4' : 'image/jpeg'));
+        header('Content-Type: ' . $contentType);
         echo $bin;
     } else {
         http_response_code(404);
