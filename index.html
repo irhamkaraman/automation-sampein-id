@@ -214,10 +214,265 @@
     @media (max-width: 640px) { .wf-grid { grid-template-columns: 1fr; } }
     .debate-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
       gap: 14px;
+      align-items: start;
     }
-    @media (max-width: 640px) { .debate-grid { grid-template-columns: 1fr; } }
+    @media (max-width: 768px) { .debate-grid { grid-template-columns: 1fr; } }
+
+    .section-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+    .toolbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .btn-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 12px;
+      min-height: 36px;
+      border-radius: 10px;
+      border: 1.5px solid var(--cream-border);
+      background: var(--cream-soft);
+      color: var(--choco-dark);
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.18s, border-color 0.18s, transform 0.1s;
+    }
+    .btn-chip:hover { background: #E9DEC9; border-color: var(--choco-muted); }
+    .btn-chip:active { transform: scale(0.98); }
+    .btn-chip:focus-visible, .acc-head:focus-visible { outline: 2px solid var(--choco-main); outline-offset: 2px; }
+
+    /* Accordion Cards */
+    .acc-card {
+      border-radius: 16px;
+      background: var(--cream-soft);
+      border: 1.5px solid var(--cream-border);
+      overflow: hidden;
+      transition: border-color 0.2s, box-shadow 0.2s;
+      min-width: 0;
+    }
+    .acc-card.is-winner {
+      background: var(--ok-bg);
+      border-color: var(--ok-border);
+      color: var(--ok-text);
+    }
+    .acc-card:hover { border-color: #CBB79E; }
+    .acc-card.is-winner:hover { border-color: #81C784; }
+
+    .acc-head {
+      width: 100%;
+      background: transparent;
+      border: none;
+      padding: 14px 16px;
+      min-height: 48px;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      text-align: left;
+      cursor: pointer;
+      color: inherit;
+      transition: background 0.18s;
+    }
+    .acc-head:hover { background: rgba(78, 52, 46, 0.045); }
+    .acc-head-main { min-width: 0; flex: 1; }
+    .acc-title-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-weight: 700;
+      font-size: 0.94rem;
+      color: var(--choco-dark);
+    }
+    .acc-card.is-winner .acc-title-row { color: var(--ok-text); }
+    .acc-sub {
+      margin-top: 4px;
+      font-size: 0.8rem;
+      color: var(--choco-muted);
+      line-height: 1.45;
+      overflow-wrap: anywhere;
+    }
+    .acc-preview-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+    .mini-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--cream-card);
+      border: 1px solid var(--cream-border);
+      font-size: 0.74rem;
+      font-weight: 600;
+      color: var(--choco-dark);
+      max-width: 100%;
+    }
+    .mini-pill .score-num {
+      font-variant-numeric: tabular-nums;
+      color: var(--ok-text);
+      font-weight: 700;
+    }
+    .tag-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      background: var(--choco-main);
+      color: #FFFDF9;
+    }
+    .tag-pill.soft { background: var(--cream-card); color: var(--choco-main); border: 1px solid var(--cream-border); }
+    .tag-pill.ok { background: var(--ok-bg); color: var(--ok-text); border: 1px solid var(--ok-border); }
+
+    .acc-right {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+    .acc-chevron {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: var(--cream-card);
+      border: 1px solid var(--cream-border);
+      display: grid;
+      place-items: center;
+      color: var(--choco-main);
+      font-size: 0.8rem;
+      font-weight: 700;
+      transition: transform 0.2s ease, background 0.18s;
+    }
+    .acc-card.is-open .acc-chevron { transform: rotate(180deg); background: var(--choco-main); color: #FFFDF9; border-color: var(--choco-main); }
+
+    .acc-body {
+      display: none;
+      padding: 0 16px 16px;
+      border-top: 1px dashed var(--cream-border);
+    }
+    .acc-card.is-open > .acc-body { display: block; padding-top: 14px; }
+
+    .prod-card {
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: var(--cream-card);
+      border: 1px solid var(--cream-border);
+      margin-bottom: 10px;
+    }
+    .prod-card:last-child { margin-bottom: 0; }
+    .prod-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 6px;
+    }
+    .prod-title { font-weight: 700; font-size: 0.9rem; color: var(--choco-dark); line-height: 1.4; }
+    .prod-score-badge {
+      padding: 3px 9px;
+      border-radius: 8px;
+      background: var(--ok-bg);
+      border: 1px solid var(--ok-border);
+      color: var(--ok-text);
+      font-size: 0.75rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+    .prod-shop-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 8px;
+      font-size: 0.77rem;
+      color: var(--choco-main);
+    }
+    .prod-detail-txt {
+      font-size: 0.81rem;
+      color: var(--choco-dark);
+      line-height: 1.55;
+      margin-bottom: 6px;
+      overflow-wrap: anywhere;
+    }
+    .prod-trend-txt {
+      font-size: 0.78rem;
+      color: var(--choco-muted);
+      line-height: 1.5;
+      padding-left: 10px;
+      border-left: 2.5px solid var(--cream-border);
+      overflow-wrap: anywhere;
+    }
+    .arg-box {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: var(--cream-card);
+      border: 1px solid var(--cream-border);
+      font-size: 0.81rem;
+      line-height: 1.5;
+      overflow-wrap: anywhere;
+    }
+
+    /* Draft & 3 Scene Studio Layout */
+    .draft-scenes-layout {
+      display: grid;
+      grid-template-columns: minmax(250px, 340px) minmax(0, 1fr);
+      gap: 24px;
+      align-items: start;
+    }
+    .draft-media-col {
+      position: sticky;
+      top: 20px;
+      background: var(--cream-soft);
+      border: 1.5px solid var(--cream-border);
+      border-radius: 18px;
+      padding: 16px;
+    }
+    .scenes-stack { display: grid; gap: 10px; min-width: 0; }
+    .scene-pre {
+      font-size: 0.87rem;
+      line-height: 1.65;
+      color: var(--choco-dark);
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      background: var(--cream-card);
+      border: 1px solid var(--cream-border);
+      border-radius: 12px;
+      padding: 12px 14px;
+    }
+    .matrix-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; margin-top: 12px; border-radius: 12px; border: 1px solid var(--cream-border); background: var(--cream-card); }
+
+    @media (max-width: 840px) {
+      .draft-scenes-layout { grid-template-columns: 1fr; gap: 18px; }
+      .draft-media-col { position: static; }
+    }
+    @media (max-width: 640px) {
+      .topbar-title h1 { font-size: 1.35rem; }
+      .acc-head { padding: 12px; }
+      .acc-body { padding: 0 12px 12px; }
+      .btn-chip { padding: 6px 10px; font-size: 0.76rem; }
+    }
     .debate-box {
       padding: 16px;
       border-radius: 14px;
@@ -504,12 +759,16 @@
 
     <!-- Live Sesi Perdebatan Agent -->
     <section class="card" style="max-width:1280px;margin:0 auto 28px;">
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:10px;">
+      <div class="section-head">
         <h2 style="margin:0;"><i data-lucide="messages-square" style="width:24px;height:24px;"></i> Live Sesi Perdebatan Agent</h2>
-        <span id="debateBadge" class="badge" style="margin:0;">Menunggu sesi</span>
+        <div class="toolbar-actions">
+          <button type="button" id="expandAllDebateBtn" class="btn-chip" onclick="toggleAllDebate(true)">Buka Semua</button>
+          <button type="button" id="collapseAllDebateBtn" class="btn-chip" onclick="toggleAllDebate(false)">Tutup Semua</button>
+          <span id="debateBadge" class="badge" style="margin:0;">Menunggu sesi</span>
+        </div>
       </div>
-      <p class="subtitle" style="margin-bottom:18px;">Pantau langsung Master Agent, 5 Agent Kategori Paralel, Agent Perangkum, dan Debat Keputusan Jangka Panjang (tersimpan di <code>debate.json</code>).</p>
-      <div id="debateContainer" style="display:grid;gap:16px;">
+      <p class="subtitle" style="margin-bottom:18px;">Pantau ringkas atau buka detail tiap Master Agent, 5 Agent Kategori (2 produk + toko), Matriks Grafik, dan Keputusan Final.</p>
+      <div id="debateContainer" style="display:grid;gap:14px;">
         <div class="debate-box">Belum ada sesi perdebatan aktif. Klik <strong>Jalankan</strong> untuk memulai debat agent.</div>
       </div>
     </section>
@@ -609,19 +868,28 @@
     </main>
 
     <!-- Card Gambar Draft & Pecahan Prompt 3 Scene -->
-    <section class="card" style="max-width:1280px;margin:28px auto 0;transition:transform 0.2s ease;">
-      <h2><i data-lucide="layers" style="width:24px;height:24px;"></i> Gambar Draft &amp; Prompt 3 Scene</h2>
-      <p class="subtitle">Preview 1 gambar draft gabungan aset (<code>draft_sheet.jpg</code>) dan pecahan prompt Scene 1 &rarr; Scene 3.</p>
-      <div class="output-media-grid" style="display:grid;grid-template-columns:minmax(240px,340px) minmax(0,1fr);gap:24px;align-items:start;">
-        <div>
-          <div style="font-size:0.9rem;font-weight:600;margin-bottom:10px;color:var(--choco-muted);">Gambar Draft (draft_sheet.jpg)</div>
-          <img id="draftImg" class="hidden" style="width:100%;border-radius:14px;border:2px solid var(--cream-border);display:block;" alt="Gambar Draft" />
-          <div id="draftEmpty" style="padding:36px 20px;text-align:center;border-radius:14px;background:var(--cream-soft);border:2px dashed var(--cream-border);color:var(--choco-muted);font-size:0.9rem;">
+    <section class="card" style="max-width:1280px;margin:28px auto 0;">
+      <div class="section-head">
+        <h2 style="margin:0;"><i data-lucide="layers" style="width:24px;height:24px;"></i> Gambar Draft &amp; Prompt 3 Scene</h2>
+        <div class="toolbar-actions">
+          <button type="button" class="btn-chip" onclick="toggleAllScenes(true)">Buka Semua</button>
+          <button type="button" class="btn-chip" onclick="toggleAllScenes(false)">Tutup Semua</button>
+        </div>
+      </div>
+      <p class="subtitle" style="margin-bottom:20px;">Preview gabungan aset (<code>draft_sheet.jpg</code>) dan accordion prompt terstruktur per scene + caption toko.</p>
+      <div class="draft-scenes-layout">
+        <div class="draft-media-col">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;">
+            <span style="font-size:0.88rem;font-weight:700;color:var(--choco-main);">Gambar Draft (draft_sheet.jpg)</span>
+            <span id="draftStatusPill" class="tag-pill soft">Menunggu</span>
+          </div>
+          <img id="draftImg" class="hidden" style="width:100%;border-radius:12px;border:1.5px solid var(--cream-border);display:block;" alt="Gambar Draft" />
+          <div id="draftEmpty" style="padding:44px 18px;text-align:center;border-radius:12px;background:var(--cream-card);border:2px dashed var(--cream-border);color:var(--choco-muted);font-size:0.88rem;">
             Belum ada gambar draft
           </div>
         </div>
-        <div id="scenesBox" style="display:grid;gap:12px;">
-          <div style="padding:20px;border-radius:14px;background:var(--cream-soft);border:1px solid var(--cream-border);color:var(--choco-muted);font-size:0.92rem;">
+        <div id="scenesBox" class="scenes-stack">
+          <div class="debate-box" style="color:var(--choco-muted);">
             Pecahan prompt 3 scene akan muncul di sini setelah agent menyusun <code>scenes.json</code>.
           </div>
         </div>
@@ -855,63 +1123,195 @@
       return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
     }
 
-    function renderDebateLive(debate, hasChart) {
+    function shortPreview(s, maxLen) {
+      const clean = String(s || '').replace(/\s+/g, ' ').trim();
+      return clean.length > maxLen ? clean.slice(0, maxLen) + '…' : clean;
+    }
+
+    const uiAccState = {
+      master: true,
+      agents: {},
+      summary: true,
+      matrix: false,
+      chart: true,
+      winner: true,
+      scenes: { s1: true }
+    };
+    let lastDebateData = null;
+    let lastHasChart = false;
+    let lastDebateHash = '';
+    let lastScenesData = null;
+    let lastScenesHash = '';
+
+    window.toggleAccItem = (group, key) => {
+      if (group === 'agents') {
+        uiAccState.agents[key] = !(uiAccState.agents[key] === true);
+        renderDebateLive(lastDebateData, lastHasChart, true);
+      } else if (group === 'scenes') {
+        uiAccState.scenes[key] = !(uiAccState.scenes[key] === true);
+        renderScenesLive(lastScenesData, true);
+      } else {
+        uiAccState[group] = !uiAccState[group];
+        renderDebateLive(lastDebateData, lastHasChart, true);
+      }
+    };
+
+    window.toggleAllDebate = (open) => {
+      uiAccState.master = open;
+      uiAccState.summary = open;
+      uiAccState.matrix = open;
+      uiAccState.chart = open;
+      uiAccState.winner = open;
+      if (lastDebateData && Array.isArray(lastDebateData.category_agents)) {
+        lastDebateData.category_agents.forEach((a) => {
+          uiAccState.agents[String(a.agent_index)] = open;
+        });
+      }
+      renderDebateLive(lastDebateData, lastHasChart, true);
+    };
+
+    window.toggleAllScenes = (open) => {
+      ['draft', 's1', 's2', 's3', 'caption', 'vo'].forEach((k) => {
+        uiAccState.scenes[k] = open;
+      });
+      renderScenesLive(lastScenesData, true);
+    };
+
+    window.copySceneText = async (ev, key, btnEl) => {
+      ev.stopPropagation();
+      if (!lastScenesData) return;
+      const map = {
+        draft: lastScenesData.draft_image_prompt,
+        s1: lastScenesData.scene_1_prompt,
+        s2: lastScenesData.scene_2_prompt,
+        s3: lastScenesData.scene_3_prompt,
+        caption: lastScenesData.promo_caption,
+        vo: lastScenesData.voiceover_script
+      };
+      const txt = map[key] || '';
+      if (!txt) return;
+      try {
+        await navigator.clipboard.writeText(txt);
+        const old = btnEl.textContent;
+        btnEl.textContent = '✓ Tersalin';
+        setTimeout(() => { btnEl.textContent = old; }, 1400);
+      } catch (_) {}
+    };
+
+    function buildAccCard({ group, key, isOpen, isWinner, badgeHtml, titleHtml, subHtml, previewHtml, extraRightHtml, bodyHtml }) {
+      const cls = 'acc-card' + (isOpen ? ' is-open' : '') + (isWinner ? ' is-winner' : '');
+      const fn = key ? "toggleAccItem('" + group + "','" + key + "')" : "toggleAccItem('" + group + "','')";
+      return '<div class="' + cls + '">' +
+        '<div role="button" tabindex="0" class="acc-head" aria-expanded="' + (isOpen ? 'true' : 'false') + '" onclick="' + fn + '" onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();' + fn + ';}">' +
+        '<div class="acc-head-main">' +
+        '<div class="acc-title-row">' + (badgeHtml || '') + '<span>' + titleHtml + '</span></div>' +
+        (subHtml ? '<div class="acc-sub">' + subHtml + '</div>' : '') +
+        (previewHtml ? '<div class="acc-preview-chips">' + previewHtml + '</div>' : '') +
+        '</div>' +
+        '<div class="acc-right">' + (extraRightHtml || '') + '<span class="acc-chevron" aria-hidden="true">&#9662;</span></div>' +
+        '</div>' +
+        '<div class="acc-body">' + bodyHtml + '</div>' +
+      '</div>';
+    }
+
+    function renderDebateLive(debate, hasChart, force) {
+      lastDebateData = debate;
+      lastHasChart = !!hasChart;
       const box = document.getElementById('debateContainer');
       const badge = document.getElementById('debateBadge');
       if (!debate || (!debate.master && !(debate.category_agents || []).length)) {
-        badge.textContent = 'Menunggu sesi';
-        badge.className = 'badge';
-        box.innerHTML = '<div class="debate-box">Belum ada sesi perdebatan aktif. Klik <strong>Jalankan</strong> untuk memulai debat agent.</div>';
+        if (lastDebateHash !== 'empty' || force) {
+          lastDebateHash = 'empty';
+          badge.textContent = 'Menunggu sesi';
+          badge.className = 'badge';
+          box.innerHTML = '<div class="debate-box">Belum ada sesi perdebatan aktif. Klik <strong>Jalankan</strong> untuk memulai debat agent.</div>';
+        }
         return;
       }
+      const nextHash = JSON.stringify({ d: debate, c: !!hasChart });
+      if (!force && nextHash === lastDebateHash) {
+        return;
+      }
+      lastDebateHash = nextHash;
+
       const blocks = [];
       if (debate.master) {
-        const cats = (debate.master.categories || []).map((c) => c.category).join(', ');
+        const cats = (debate.master.categories || []).map((c) => '<span class="mini-pill">' + c.index + '. ' + escHtml(c.category) + '</span>').join('');
         const avoided = (debate.master.avoided_products || []).length;
-        const mTag = debate.master.model_used ? ' &bull; ' + escHtml(debate.master.model_used) : '';
-        blocks.push(
-          '<div class="debate-box">' +
-          '<div style="font-weight:700;margin-bottom:6px;">🧠 Master Agent (Riwayat Dihindari: ' + avoided + mTag + ')</div>' +
-          '<div style="margin-bottom:8px;">' + escHtml(debate.master.trend_analysis) + '</div>' +
-          '<div style="font-size:0.85rem;color:var(--choco-muted);"><strong>5 Kategori Terpilih (x2 Produk):</strong> ' + escHtml(cats) + '</div>' +
-          '</div>'
-        );
+        const mTag = debate.master.model_used ? escHtml(debate.master.model_used) : '';
+        blocks.push(buildAccCard({
+          group: 'master',
+          isOpen: uiAccState.master,
+          badgeHtml: '<span class="tag-pill">Master</span>',
+          titleHtml: 'Analisis Tren &amp; Arahan 5 Kategori',
+          subHtml: 'Riwayat dihindari: ' + avoided + (mTag ? ' &bull; ' + mTag : '') + ' &bull; ' + escHtml(shortPreview(debate.master.trend_analysis, 110)),
+          previewHtml: cats,
+          bodyHtml:
+            '<div style="font-size:0.88rem;line-height:1.6;margin-bottom:10px;">' + escHtml(debate.master.trend_analysis) + '</div>' +
+            '<div style="display:grid;gap:6px;">' +
+            (debate.master.categories || []).map((c) =>
+              '<div class="prod-card" style="margin:0;padding:9px 12px;">' +
+              '<strong>' + c.index + '. ' + escHtml(c.category) + '</strong>' +
+              '<div style="font-size:0.79rem;color:var(--choco-muted);margin-top:2px;">' + escHtml(c.focus) + '</div></div>'
+            ).join('') +
+            '</div>'
+        }));
       }
+
       if (Array.isArray(debate.category_agents) && debate.category_agents.length > 0) {
         const cards = debate.category_agents.map((a) => {
-          const prods = Array.isArray(a.products) && a.products.length > 0
-            ? a.products.map((p, i) =>
-                '<div style="padding:8px 10px;border-radius:10px;background:var(--cream-card);border:1px solid var(--cream-border);margin-bottom:6px;">' +
-                '<div style="font-weight:700;font-size:0.86rem;">' + (i + 1) + '. ' + escHtml(p.product_name) + '</div>' +
-                (p.shop_name ? '<div style="font-size:0.78rem;color:var(--choco-dark);margin:2px 0;">🏬 <strong>Toko:</strong> ' + escHtml(p.shop_name) + (p.seller_identity ? ' (' + escHtml(p.seller_identity) + ')' : '') + (p.seller_origin ? ' &bull; ' + escHtml(p.seller_origin) : '') + '</div>' : '') +
-                (p.product_details ? '<div style="font-size:0.77rem;color:var(--choco-dark);margin:2px 0;">📝 <strong>Detail:</strong> ' + escHtml(p.product_details) + '</div>' : '') +
-                '<div style="font-size:0.78rem;color:var(--choco-muted);margin:2px 0;">Tren Jangka Panjang: ' + escHtml(p.longterm_trend) + '</div>' +
-                '<div style="font-size:0.78rem;font-weight:700;color:var(--choco-main);">Skor: ' + (p.total_score || '-') + ' (Longterm: ' + (p.longterm_score || '-') + ')</div>' +
-                '</div>'
-              ).join('')
-            : '<div style="font-weight:700;margin-bottom:6px;">' + escHtml(a.candidate_product) + '</div>';
-          const verTag = a.goal_verified === true ? '✓ Valid' : (a.goal_verified === false ? '↻ Fallback' : '');
-          const modelInfo = a.model_used ? escHtml(a.model_used) : '';
-          return '<div class="debate-box">' +
-            '<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:8px;">' +
-            '<span style="font-weight:700;font-size:0.86rem;color:var(--choco-main);">Agent #' + a.agent_index + ' &bull; ' + escHtml(a.category) + '</span>' +
-            (modelInfo || verTag ? '<span style="font-size:0.72rem;color:var(--choco-muted);font-weight:600;">' + modelInfo + (verTag ? ' ' + verTag : '') + '</span>' : '') +
+          const aKey = String(a.agent_index);
+          const isOpen = uiAccState.agents[aKey] === true;
+          const verTag = a.goal_verified === true ? '<span class="tag-pill ok">✓ Valid</span>' : (a.goal_verified === false ? '<span class="tag-pill soft">↻ Fallback</span>' : '');
+          const list = Array.isArray(a.products) && a.products.length > 0 ? a.products : [{ product_name: a.candidate_product, total_score: a.confidence_score }];
+          const previewHtml = list.map((p, idx) =>
+            '<span class="mini-pill" style="width:100%;justify-content:space-between;border-radius:10px;padding:5px 10px;">' +
+            '<span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">#' + (idx + 1) + ' ' + escHtml(shortPreview(p.product_name, 28)) +
+            (p.shop_name ? ' &bull; ' + escHtml(shortPreview(p.shop_name, 16)) : '') + '</span>' +
+            '<span class="score-num" style="flex-shrink:0;">' + (p.total_score || '-') + '</span></span>'
+          ).join('');
+
+          const prodsBody = list.map((p, i) =>
+            '<div class="prod-card">' +
+            '<div class="prod-head">' +
+            '<div class="prod-title">' + (i + 1) + '. ' + escHtml(p.product_name) + '</div>' +
+            '<span class="prod-score-badge">Skor ' + (p.total_score || '-') + ' (LT ' + (p.longterm_score || '-') + ')</span>' +
             '</div>' +
-            prods +
-            '<div style="font-size:0.82rem;margin-top:6px;"><strong>Pro:</strong> ' + escHtml(a.argument_pro) + '</div>' +
-            '<div style="font-size:0.82rem;color:var(--choco-muted);"><strong>Kontra:</strong> ' + escHtml(a.argument_con) + '</div>' +
-            '</div>';
+            (p.shop_name ? '<div class="prod-shop-row"><span class="mini-pill">🏬 ' + escHtml(p.shop_name) + '</span>' + (p.seller_identity ? '<span class="mini-pill">' + escHtml(p.seller_identity) + '</span>' : '') + (p.seller_origin ? '<span class="mini-pill">📍 ' + escHtml(p.seller_origin) + '</span>' : '') + '</div>' : '') +
+            (p.product_details ? '<div class="prod-detail-txt"><strong>Detail:</strong> ' + escHtml(p.product_details) + '</div>' : '') +
+            (p.longterm_trend ? '<div class="prod-trend-txt"><strong>Tren Jangka Panjang:</strong> ' + escHtml(p.longterm_trend) + '</div>' : '') +
+            '</div>'
+          ).join('');
+
+          return buildAccCard({
+            group: 'agents',
+            key: aKey,
+            isOpen,
+            badgeHtml: '<span class="tag-pill">Agent #' + a.agent_index + '</span>' + verTag,
+            titleHtml: escHtml(a.category),
+            subHtml: (a.model_used ? escHtml(a.model_used) + ' &bull; ' : '') + list.length + ' kandidat produk' + (a.timestamp ? ' &bull; ' + escHtml(a.timestamp) : ''),
+            previewHtml: isOpen ? '' : previewHtml,
+            bodyHtml:
+              prodsBody +
+              '<div class="arg-box"><strong>Pro:</strong> ' + escHtml(a.argument_pro) + '</div>' +
+              '<div class="arg-box" style="color:var(--choco-muted);"><strong>Kontra:</strong> ' + escHtml(a.argument_con) + '</div>'
+          });
         }).join('');
         blocks.push('<div class="debate-grid">' + cards + '</div>');
       }
+
       if (debate.summary) {
-        blocks.push(
-          '<div class="debate-box">' +
-          '<div style="font-weight:700;margin-bottom:6px;">📋 Rangkuman Agent Perangkum (10 Produk &rarr; Finalis)</div>' +
-          '<div>' + escHtml(debate.summary.summary_text) + '</div>' +
-          '</div>'
-        );
+        const finCount = Array.isArray(debate.summary.top_3_finalists) ? debate.summary.top_3_finalists.length : 0;
+        blocks.push(buildAccCard({
+          group: 'summary',
+          isOpen: uiAccState.summary,
+          badgeHtml: '<span class="tag-pill soft">Perangkum</span>',
+          titleHtml: 'Rangkuman Debat 1 (10 Produk &rarr; ' + (finCount || 3) + ' Finalis)',
+          subHtml: escHtml(shortPreview(debate.summary.summary_text, 120)),
+          bodyHtml: '<div style="font-size:0.88rem;line-height:1.6;">' + escHtml(debate.summary.summary_text) + '</div>'
+        }));
       }
+
       const matrix = debate.decision_matrix || debate.all_10_products || [];
       if (Array.isArray(matrix) && matrix.length > 0) {
         const winName = ((debate.final_decision || {}).selected_product || '').toLowerCase();
@@ -919,56 +1319,67 @@
           const tot = Math.min(100, Math.max(0, Number(p.total_score || 0)));
           const isWin = winName && String(p.product_name || '').toLowerCase().includes(winName);
           return '<div style="margin-bottom:8px;">' +
-            '<div style="display:flex;justify-content:space-between;font-size:0.82rem;font-weight:600;margin-bottom:3px;gap:8px;">' +
+            '<div style="display:flex;justify-content:space-between;font-size:0.81rem;font-weight:600;margin-bottom:3px;gap:8px;">' +
             '<span>A' + (p.agent_index || '?') + ' &bull; ' + escHtml(p.product_name) + (isWin ? ' 🏆' : '') + '</span>' +
-            '<span>' + tot + '/100</span></div>' +
-            '<div style="height:10px;border-radius:999px;background:var(--cream-card);border:1px solid var(--cream-border);overflow:hidden;">' +
-            '<div style="height:100%;width:' + tot + '%;background:' + (isWin ? '#1B5E20' : '#6D4C41') + ';transition:width 0.4s;"></div></div></div>';
+            '<span style="font-variant-numeric:tabular-nums;">' + tot + '/100</span></div>' +
+            '<div style="height:9px;border-radius:999px;background:var(--cream-card);border:1px solid var(--cream-border);overflow:hidden;">' +
+            '<div style="height:100%;width:' + tot + '%;background:' + (isWin ? '#166534' : '#6D4C41') + ';transition:width 0.4s;"></div></div></div>';
         }).join('');
         const rows = matrix.map((p) =>
           '<tr style="border-bottom:1px solid var(--cream-border);">' +
-          '<td style="padding:8px 6px;">A' + (p.agent_index || '?') + '</td>' +
-          '<td style="padding:8px 6px;"><div style="font-weight:600;">' + escHtml(p.product_name) + '</div>' + (p.shop_name ? '<div style="font-size:0.74rem;color:var(--choco-muted);">' + escHtml(p.shop_name) + (p.seller_origin ? ' (' + escHtml(p.seller_origin) + ')' : '') + '</div>' : '') + '</td>' +
-          '<td style="padding:8px 6px;">' + (p.trend_score || '-') + '</td>' +
-          '<td style="padding:8px 6px;">' + (p.longterm_score || '-') + '</td>' +
-          '<td style="padding:8px 6px;">' + (p.margin_score || '-') + '</td>' +
-          '<td style="padding:8px 6px;">' + (p.viral_score || '-') + '</td>' +
-          '<td style="padding:8px 6px;font-weight:700;">' + (p.total_score || '-') + '</td></tr>'
+          '<td style="padding:8px 8px;">A' + (p.agent_index || '?') + '</td>' +
+          '<td style="padding:8px 8px;"><div style="font-weight:600;">' + escHtml(p.product_name) + '</div>' + (p.shop_name ? '<div style="font-size:0.74rem;color:var(--choco-muted);">' + escHtml(p.shop_name) + (p.seller_origin ? ' (' + escHtml(p.seller_origin) + ')' : '') + '</div>' : '') + '</td>' +
+          '<td style="padding:8px 8px;font-variant-numeric:tabular-nums;">' + (p.trend_score || '-') + '</td>' +
+          '<td style="padding:8px 8px;font-variant-numeric:tabular-nums;">' + (p.longterm_score || '-') + '</td>' +
+          '<td style="padding:8px 8px;font-variant-numeric:tabular-nums;">' + (p.margin_score || '-') + '</td>' +
+          '<td style="padding:8px 8px;font-variant-numeric:tabular-nums;">' + (p.viral_score || '-') + '</td>' +
+          '<td style="padding:8px 8px;font-weight:700;font-variant-numeric:tabular-nums;">' + (p.total_score || '-') + '</td></tr>'
         ).join('');
-        blocks.push(
-          '<div class="debate-box">' +
-          '<div style="font-weight:700;margin-bottom:10px;">📊 Grafik &amp; Matriks Evaluasi 10 Kandidat Produk (5 Agent)</div>' +
-          bars +
-          '<div style="overflow-x:auto;margin-top:14px;">' +
-          '<table style="width:100%;border-collapse:collapse;font-size:0.82rem;text-align:left;min-width:520px;">' +
-          '<thead><tr style="border-bottom:2px solid var(--cream-border);color:var(--choco-muted);">' +
-          '<th style="padding:6px;">Agent</th><th style="padding:6px;">Produk</th><th style="padding:6px;">Tren</th><th style="padding:6px;">Longterm</th><th style="padding:6px;">Margin</th><th style="padding:6px;">Viral</th><th style="padding:6px;">Total</th></tr></thead>' +
-          '<tbody>' + rows + '</tbody></table></div></div>'
-        );
+        blocks.push(buildAccCard({
+          group: 'matrix',
+          isOpen: uiAccState.matrix,
+          badgeHtml: '<span class="tag-pill soft">Matriks ' + matrix.length + '</span>',
+          titleHtml: 'Grafik Skor &amp; Matriks Evaluasi 10 Kandidat',
+          subHtml: 'Klik untuk lihat skor perbandingan Tren, Longterm, Margin &amp; Viralitas seluruh kandidat',
+          bodyHtml:
+            bars +
+            '<div class="matrix-scroll">' +
+            '<table style="width:100%;border-collapse:collapse;font-size:0.81rem;text-align:left;min-width:540px;">' +
+            '<thead><tr style="border-bottom:2px solid var(--cream-border);color:var(--choco-muted);background:var(--cream-soft);">' +
+            '<th style="padding:8px;">Agent</th><th style="padding:8px;">Produk &amp; Toko</th><th style="padding:8px;">Tren</th><th style="padding:8px;">Longterm</th><th style="padding:8px;">Margin</th><th style="padding:8px;">Viral</th><th style="padding:8px;">Total</th></tr></thead>' +
+            '<tbody>' + rows + '</tbody></table></div>'
+        }));
       }
+
       if (hasChart) {
-        blocks.push(
-          '<div class="debate-box">' +
-          '<div style="font-weight:700;margin-bottom:10px;">🖼️ Gambar Grafik Keputusan (Terkirim ke Grup WAHA)</div>' +
-          '<img src="trigger.php?action=media&type=chart&t=' + Math.floor(Date.now() / 15000) + '" style="width:100%;max-width:780px;border-radius:12px;border:2px solid var(--cream-border);display:block;" alt="Grafik Matriks 10 Produk" />' +
-          '</div>'
-        );
+        blocks.push(buildAccCard({
+          group: 'chart',
+          isOpen: uiAccState.chart,
+          badgeHtml: '<span class="tag-pill soft">Chart PNG</span>',
+          titleHtml: 'Gambar Grafik Keputusan (Terkirim ke WAHA)',
+          subHtml: 'Visualisasi decision_chart.png perbandingan 10 kandidat',
+          bodyHtml: '<img src="trigger.php?action=media&type=chart&t=' + Math.floor(Date.now() / 15000) + '" style="width:100%;max-width:780px;border-radius:12px;border:1.5px solid var(--cream-border);display:block;" alt="Grafik Matriks 10 Produk" />'
+        }));
       }
+
       if (debate.longterm_debate || debate.final_decision) {
         const fd = debate.final_decision || {};
         const lt = debate.longterm_debate || {};
-        blocks.push(
-          '<div class="debate-box winner">' +
-          '<div style="font-weight:700;margin-bottom:6px;">🏆 Keputusan Jangka Panjang &amp; Pemenang Final (Akurasi: ' + (fd.accuracy_score || '-') + '%)</div>' +
-          '<div style="font-weight:700;font-size:1.05rem;margin-bottom:6px;">' + escHtml(fd.selected_product) + ' (' + escHtml(fd.category) + ')</div>' +
-          (fd.shop_name ? '<div style="font-size:0.88rem;margin-bottom:4px;"><strong>Toko &amp; Identitas Penjual:</strong> ' + escHtml(fd.shop_name) + (fd.seller_identity ? ' (' + escHtml(fd.seller_identity) + ')' : '') + (fd.seller_origin ? ' &bull; ' + escHtml(fd.seller_origin) : '') + '</div>' : '') +
-          (fd.product_details ? '<div style="font-size:0.88rem;margin-bottom:4px;"><strong>Detail Lengkap Produk:</strong> ' + escHtml(fd.product_details) + '</div>' : '') +
-          '<div style="font-size:0.88rem;margin-bottom:4px;"><strong>Pro Jangka Panjang:</strong> ' + escHtml(lt.pro_longterm_argument) + '</div>' +
-          '<div style="font-size:0.88rem;margin-bottom:4px;"><strong>Mitigasi Risiko:</strong> ' + escHtml(lt.counter_longterm_argument) + '</div>' +
-          (lt.planning_analysis ? '<div style="font-size:0.88rem;margin-bottom:4px;"><strong>Analisis Perencanaan:</strong> ' + escHtml(lt.planning_analysis) + '</div>' : '') +
-          '<div style="font-size:0.88rem;"><strong>Alasan Final:</strong> ' + escHtml(fd.reason) + '</div>' +
-          '</div>'
-        );
+        blocks.push(buildAccCard({
+          group: 'winner',
+          isOpen: uiAccState.winner,
+          isWinner: true,
+          badgeHtml: '<span class="tag-pill ok">🏆 Pemenang • ' + (fd.accuracy_score || '-') + '%</span>',
+          titleHtml: escHtml(fd.selected_product || '-'),
+          subHtml: escHtml(fd.category || '') + (fd.shop_name ? ' &bull; ' + escHtml(fd.shop_name) + (fd.seller_origin ? ' (' + escHtml(fd.seller_origin) + ')' : '') : ''),
+          bodyHtml:
+            (fd.shop_name ? '<div style="font-size:0.86rem;margin-bottom:6px;"><strong>Toko &amp; Identitas Penjual:</strong> ' + escHtml(fd.shop_name) + (fd.seller_identity ? ' (' + escHtml(fd.seller_identity) + ')' : '') + (fd.seller_origin ? ' &bull; ' + escHtml(fd.seller_origin) : '') + '</div>' : '') +
+            (fd.product_details ? '<div style="font-size:0.86rem;margin-bottom:6px;"><strong>Detail Lengkap Produk:</strong> ' + escHtml(fd.product_details) + '</div>' : '') +
+            '<div style="font-size:0.86rem;margin-bottom:5px;"><strong>Pro Jangka Panjang:</strong> ' + escHtml(lt.pro_longterm_argument) + '</div>' +
+            '<div style="font-size:0.86rem;margin-bottom:5px;"><strong>Mitigasi Risiko:</strong> ' + escHtml(lt.counter_longterm_argument) + '</div>' +
+            (lt.planning_analysis ? '<div style="font-size:0.86rem;margin-bottom:5px;"><strong>Analisis Perencanaan:</strong> ' + escHtml(lt.planning_analysis) + '</div>' : '') +
+            '<div style="font-size:0.86rem;"><strong>Alasan Final:</strong> ' + escHtml(fd.reason) + '</div>'
+        }));
         badge.textContent = 'Keputusan Final Siap';
         badge.className = 'badge running';
       } else {
@@ -976,6 +1387,43 @@
         badge.className = 'badge running';
       }
       box.innerHTML = blocks.join('');
+    }
+
+    function renderScenesLive(scenes, force) {
+      lastScenesData = scenes;
+      const scenesBox = document.getElementById('scenesBox');
+      if (!scenes || (!scenes.scene_1_prompt && !scenes.draft_image_prompt)) {
+        if (lastScenesHash !== 'empty' || force) {
+          lastScenesHash = 'empty';
+          scenesBox.innerHTML = '<div class="debate-box" style="color:var(--choco-muted);">Pecahan prompt 3 scene akan muncul di sini setelah agent menyusun <code>scenes.json</code>.</div>';
+        }
+        return;
+      }
+      const nextHash = JSON.stringify(scenes);
+      if (!force && nextHash === lastScenesHash) {
+        return;
+      }
+      lastScenesHash = nextHash;
+
+      const items = [
+        ['draft', 'DRAFT', 'Prompt Gambar Draft (9:16)', scenes.draft_image_prompt],
+        ['s1', 'SCENE 1', 'Opening & Pengenalan Produk', scenes.scene_1_prompt],
+        ['s2', 'SCENE 2', 'Close-Up Demo & Detail Produk', scenes.scene_2_prompt],
+        ['s3', 'SCENE 3', 'Closing & Ajakan Pembelian', scenes.scene_3_prompt],
+        ['caption', 'CAPTION', 'Caption Promosi & Info Toko', scenes.promo_caption],
+        ['vo', 'VOICEOVER', 'Naskah Voiceover Lengkap', scenes.voiceover_script]
+      ].filter((x) => x[3]);
+
+      scenesBox.innerHTML = items.map(([k, tag, title, text]) => buildAccCard({
+        group: 'scenes',
+        key: k,
+        isOpen: uiAccState.scenes[k] === true,
+        badgeHtml: '<span class="tag-pill' + (k === 'caption' || k === 'vo' ? ' ok' : (k === 'draft' ? ' soft' : '')) + '">' + tag + '</span>',
+        titleHtml: title,
+        subHtml: uiAccState.scenes[k] ? '' : escHtml(shortPreview(text, 92)),
+        extraRightHtml: '<button type="button" class="btn-chip" style="min-height:28px;padding:3px 9px;font-size:0.74rem;" onclick="copySceneText(event,\'' + k + '\',this)">Salin</button>',
+        bodyHtml: '<div class="scene-pre">' + escHtml(text) + '</div>'
+      })).join('');
     }
 
     function renderWorkflowMap(stepsObj, planData) {
@@ -1037,6 +1485,7 @@
 
         const draftImg = document.getElementById('draftImg');
         const draftEmpty = document.getElementById('draftEmpty');
+        const draftPill = document.getElementById('draftStatusPill');
         if (data.has_draft) {
           if (!draftImg.dataset.loaded) {
             draftImg.onerror = () => {
@@ -1049,30 +1498,22 @@
           }
           draftImg.classList.remove('hidden');
           draftEmpty.classList.add('hidden');
+          if (draftPill) { draftPill.textContent = 'Siap'; draftPill.className = 'tag-pill ok'; }
         } else {
           delete draftImg.dataset.loaded;
           draftImg.classList.add('hidden');
           draftEmpty.classList.remove('hidden');
+          if (draftPill) { draftPill.textContent = 'Menunggu'; draftPill.className = 'tag-pill soft'; }
         }
 
-        const scenesBox = document.getElementById('scenesBox');
-        if (data.scenes && (data.scenes.scene_1_prompt || data.scenes.draft_image_prompt)) {
-          const items = [
-            ['Draft Image', data.scenes.draft_image_prompt],
-            ['Scene 1', data.scenes.scene_1_prompt],
-            ['Scene 2', data.scenes.scene_2_prompt],
-            ['Scene 3', data.scenes.scene_3_prompt]
-          ].filter((x) => x[1]);
-          scenesBox.innerHTML = items.map(([title, text]) =>
-            '<div style="padding:14px 16px;border-radius:12px;background:var(--cream-soft);border:1px solid var(--cream-border);">' +
-            '<div style="font-weight:700;font-size:0.88rem;color:var(--choco-main);margin-bottom:4px;">' + title + '</div>' +
-            '<div style="font-size:0.9rem;color:var(--choco-dark);white-space:pre-wrap;">' + text.replace(/</g, '&lt;') + '</div></div>'
-          ).join('');
-        }
+        renderScenesLive(data.scenes);
 
         if (data.logs) {
+          const nearBottom = (logsBox.scrollHeight - logsBox.scrollTop - logsBox.clientHeight) < 56;
           logsBox.textContent = data.logs;
-          logsBox.scrollTop = logsBox.scrollHeight;
+          if (nearBottom) {
+            logsBox.scrollTop = logsBox.scrollHeight;
+          }
         }
         if (data.screenshot_base64) {
           rdpImg.src = 'data:image/png;base64,' + data.screenshot_base64;
