@@ -709,19 +709,37 @@
         }
         if (data.has_image) {
           if (!productImg.dataset.loaded) {
+            productImg.onerror = () => {
+              productImg.classList.add('hidden');
+              productEmpty.classList.remove('hidden');
+              delete productImg.dataset.loaded;
+            };
             productImg.src = 'trigger.php?action=media&type=image&t=' + Date.now();
             productImg.dataset.loaded = '1';
           }
           productImg.classList.remove('hidden');
           productEmpty.classList.add('hidden');
+        } else {
+          delete productImg.dataset.loaded;
+          productImg.classList.add('hidden');
+          productEmpty.classList.remove('hidden');
         }
         if (data.has_video) {
           if (!resultVideo.dataset.loaded) {
+            resultVideo.onerror = () => {
+              resultVideo.classList.add('hidden');
+              videoEmpty.classList.remove('hidden');
+              delete resultVideo.dataset.loaded;
+            };
             resultVideo.src = 'trigger.php?action=media&type=video&t=' + Date.now();
             resultVideo.dataset.loaded = '1';
           }
           resultVideo.classList.remove('hidden');
           videoEmpty.classList.add('hidden');
+        } else {
+          delete resultVideo.dataset.loaded;
+          resultVideo.classList.add('hidden');
+          videoEmpty.classList.remove('hidden');
         }
 
         const foldersGrid = document.getElementById('foldersGrid');
