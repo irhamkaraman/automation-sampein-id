@@ -296,6 +296,11 @@
       color: var(--ok-text);
       border-color: var(--ok-border);
     }
+    .badge.offline {
+      background: var(--err-bg);
+      color: var(--err-text);
+      border-color: var(--err-border);
+    }
 
     /* Monitor */
     pre.logs {
@@ -677,7 +682,10 @@
           return;
         }
         const data = await res.json();
-        const st = data.status || 'idle';
+        if (!res.ok || data.ok === false || !data.status) {
+          throw new Error('Server offline');
+        }
+        const st = data.status;
         agentBadge.textContent = st;
         agentBadge.className = 'badge ' + (st === 'running' ? 'running' : '');
         setFormLocked(st === 'running');
@@ -756,6 +764,9 @@
           foldersGrid.innerHTML = '<div style="color:var(--choco-muted);font-size:0.95rem;">Belum ada folder hasil.</div>';
         }
       } catch (e) {
+        agentBadge.textContent = 'Server Offline';
+        agentBadge.className = 'badge offline';
+        submitBtn.disabled = true;
         rdpImg.classList.add('hidden');
         rdpPlaceholder.classList.remove('hidden');
       }
