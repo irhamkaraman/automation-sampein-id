@@ -432,7 +432,8 @@
       <section class="card">
         <h2>
           <i data-lucide="monitor" style="width:24px;height:24px;"></i> Live Monitor
-          <span id="agentBadge" class="badge">idle</span>
+          <span id="usageBadge" class="badge" style="margin-left:auto;margin-right:8px;display:none;">Kuota: -</span>
+          <span id="agentBadge" class="badge" style="margin-left:0;">idle</span>
         </h2>
         <p class="subtitle">Pantau log eksekusi OpenCode dan tampilan desktop RDP secara langsung.</p>
 
@@ -469,6 +470,26 @@
         </div>
       </section>
     </main>
+
+    <!-- Card Gambar Draft & Pecahan Prompt 3 Scene -->
+    <section class="card" style="max-width:1280px;margin:28px auto 0;transition:transform 0.2s ease;">
+      <h2><i data-lucide="layers" style="width:24px;height:24px;"></i> Gambar Draft &amp; Prompt 3 Scene</h2>
+      <p class="subtitle">Preview 1 gambar draft gabungan aset (<code>draft_sheet.jpg</code>) dan pecahan prompt Scene 1 &rarr; Scene 3.</p>
+      <div class="output-media-grid" style="display:grid;grid-template-columns:360px 1fr;gap:24px;align-items:start;">
+        <div>
+          <div style="font-size:0.9rem;font-weight:600;margin-bottom:10px;color:var(--choco-muted);">Gambar Draft (draft_sheet.jpg)</div>
+          <img id="draftImg" class="hidden" style="width:100%;border-radius:14px;border:2px solid var(--cream-border);display:block;" alt="Gambar Draft" />
+          <div id="draftEmpty" style="padding:36px 20px;text-align:center;border-radius:14px;background:var(--cream-soft);border:2px dashed var(--cream-border);color:var(--choco-muted);font-size:0.9rem;">
+            Belum ada gambar draft
+          </div>
+        </div>
+        <div id="scenesBox" style="display:grid;gap:12px;">
+          <div style="padding:20px;border-radius:14px;background:var(--cream-soft);border:1px solid var(--cream-border);color:var(--choco-muted);font-size:0.92rem;">
+            Pecahan prompt 3 scene akan muncul di sini setelah agent menyusun <code>scenes.json</code>.
+          </div>
+        </div>
+      </div>
+    </section>
 
     <section class="card" style="max-width:1280px;margin:28px auto 0;">
       <h2><i data-lucide="folder-open" style="width:24px;height:24px;"></i> Arsip Folder Project</h2>
@@ -689,6 +710,47 @@
         agentBadge.textContent = st;
         agentBadge.className = 'badge ' + (st === 'running' ? 'running' : '');
         setFormLocked(st === 'running');
+
+        const usageBadge = document.getElementById('usageBadge');
+        if (data.usage && (data.usage.current_percent || data.usage.weekly_percent)) {
+          usageBadge.textContent = 'Kuota: ' + (data.usage.current_percent || '-') + ' / ' + (data.usage.weekly_percent || '-');
+          usageBadge.style.display = 'inline-flex';
+        }
+
+        const draftImg = document.getElementById('draftImg');
+        const draftEmpty = document.getElementById('draftEmpty');
+        if (data.has_draft) {
+          if (!draftImg.dataset.loaded) {
+            draftImg.onerror = () => {
+              draftImg.classList.add('hidden');
+              draftEmpty.classList.remove('hidden');
+              delete draftImg.dataset.loaded;
+            };
+            draftImg.src = 'trigger.php?action=media&type=draft&t=' + Date.now();
+            draftImg.dataset.loaded = '1';
+          }
+          draftImg.classList.remove('hidden');
+          draftEmpty.classList.add('hidden');
+        } else {
+          delete draftImg.dataset.loaded;
+          draftImg.classList.add('hidden');
+          draftEmpty.classList.remove('hidden');
+        }
+
+        const scenesBox = document.getElementById('scenesBox');
+        if (data.scenes && (data.scenes.scene_1_prompt || data.scenes.draft_image_prompt)) {
+          const items = [
+            ['Draft Image', data.scenes.draft_image_prompt],
+            ['Scene 1', data.scenes.scene_1_prompt],
+            ['Scene 2', data.scenes.scene_2_prompt],
+            ['Scene 3', data.scenes.scene_3_prompt]
+          ].filter((x) => x[1]);
+          scenesBox.innerHTML = items.map(([title, text]) =>
+            '<div style="padding:14px 16px;border-radius:12px;background:var(--cream-soft);border:1px solid var(--cream-border);">' +
+            '<div style="font-weight:700;font-size:0.88rem;color:var(--choco-main);margin-bottom:4px;">' + title + '</div>' +
+            '<div style="font-size:0.9rem;color:var(--choco-dark);white-space:pre-wrap;">' + text.replace(/</g, '&lt;') + '</div></div>'
+          ).join('');
+        }
 
         if (data.logs) {
           logsBox.textContent = data.logs;

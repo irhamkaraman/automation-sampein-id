@@ -196,7 +196,7 @@ if ($action === 'media' && $method === 'GET') {
         ];
         $contentType = $mimeMap[$ext] ?? 'application/octet-stream';
     } else {
-        $type = ($_GET['type'] ?? 'image') === 'video' ? 'video' : 'image';
+        $type = in_array(($_GET['type'] ?? 'image'), ['video', 'draft'], true) ? $_GET['type'] : 'image';
         $target = $mediaUrl . '?type=' . $type;
         $contentType = $type === 'video' ? 'video/mp4' : 'image/jpeg';
     }
