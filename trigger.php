@@ -213,9 +213,9 @@ if ($action === 'media' && $method === 'GET') {
         ];
         $contentType = $mimeMap[$ext] ?? 'application/octet-stream';
     } else {
-        $type = in_array(($_GET['type'] ?? 'image'), ['video', 'draft'], true) ? $_GET['type'] : 'image';
+        $type = in_array(($_GET['type'] ?? 'image'), ['video', 'draft', 'chart'], true) ? $_GET['type'] : 'image';
         $target = $mediaUrl . '?type=' . $type;
-        $contentType = $type === 'video' ? 'video/mp4' : 'image/jpeg';
+        $contentType = $type === 'video' ? 'video/mp4' : ($type === 'chart' ? 'image/png' : 'image/jpeg');
     }
 
     $ch = curl_init($target);
