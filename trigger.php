@@ -15,6 +15,19 @@ header('X-Frame-Options: SAMEORIGIN');
 const APP_PASSWORD = 'automation-by-irham';
 const MAX_IMAGES = 3;
 const MAX_FILE_BYTES = 5 * 1024 * 1024; // 5 MB
+const ALLOWED_MODELS = [
+    'sensenova/sensenova-6.8-flash-lite',
+    'logfare/logfare/auto',
+    'opencode/deepseek-v4.1-flash-free',
+    'opencode/big-pickle',
+    'opencode/mimo-v2.6-flash-free',
+    'logfare/deepseek-v3.2',
+];
+
+function sanitizeModel(?string $model): string {
+    $m = trim((string) $model);
+    return in_array($m, ALLOWED_MODELS, true) ? $m : ALLOWED_MODELS[0];
+}
 
 function loadJsonFile(string $path): array {
     if (!is_file($path)) {
@@ -149,6 +162,7 @@ if ($action === 'draft' && $method === 'GET') {
     $draft = loadJsonFile($draftPath);
     echo json_encode([
         'ok' => true,
+        'model' => sanitizeModel($draft['model'] ?? null),
         'custom_prompt' => $draft['custom_prompt'] ?? '',
         'image_urls' => $draft['image_urls'] ?? [],
     ]);
@@ -156,11 +170,13 @@ if ($action === 'draft' && $method === 'GET') {
 }
 
 if ($action === 'save_draft' && $method === 'POST') {
+    $model = sanitizeModel($_POST['model'] ?? null);
     $customPrompt = isset($_POST['custom_prompt']) ? trim((string) $_POST['custom_prompt']) : '';
     $existing = isset($_POST['existing_urls']) ? json_decode((string) $_POST['existing_urls'], true) : [];
     $imageUrls = handleImageUploads(is_array($existing) ? $existing : []);
 
     saveJsonFile($draftPath, [
+        'model' => $model,
         'custom_prompt' => $customPrompt,
         'image_urls' => $imageUrls,
         'updated_at' => date('c'),
@@ -168,6 +184,7 @@ if ($action === 'save_draft' && $method === 'POST') {
 
     echo json_encode([
         'ok' => true,
+        'model' => $model,
         'custom_prompt' => $customPrompt,
         'image_urls' => $imageUrls,
     ]);
@@ -262,17 +279,20 @@ if (!filter_var($webhookUrl, FILTER_VALIDATE_URL)) {
     exit;
 }
 
+$model = sanitizeModel($_POST['model'] ?? null);
 $customPrompt = isset($_POST['custom_prompt']) ? trim((string) $_POST['custom_prompt']) : '';
 $existing = isset($_POST['existing_urls']) ? json_decode((string) $_POST['existing_urls'], true) : [];
 $imageUrls = handleImageUploads(is_array($existing) ? $existing : []);
 
 saveJsonFile($draftPath, [
+    'model' => $model,
     'custom_prompt' => $customPrompt,
     'image_urls' => $imageUrls,
     'updated_at' => date('c'),
 ]);
 
 $payload = json_encode([
+    'model' => $model,
     'custom_prompt' => $customPrompt,
     'image_urls' => $imageUrls,
     'whatsapp_numbers' => array_values(array_filter(array_map('strval', (array) $whatsappNumbers))),

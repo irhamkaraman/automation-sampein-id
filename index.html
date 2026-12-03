@@ -156,6 +156,7 @@
     }
 
     input[type="password"],
+    select,
     textarea {
       width: 100%;
       padding: 16px 18px;
@@ -169,10 +170,80 @@
       transition: border-color 0.2s;
     }
     input[type="password"]:focus,
+    select:focus,
     textarea:focus {
       outline: none;
       border-color: var(--choco-main);
     }
+
+    /* Visual Workflow Dinamis */
+    @keyframes pulseGlow {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(78, 52, 46, 0.25); }
+      50% { box-shadow: 0 0 0 8px rgba(78, 52, 46, 0); }
+    }
+    .wf-progress-bar {
+      width: 100%;
+      height: 10px;
+      border-radius: 999px;
+      background: var(--cream-soft);
+      border: 1px solid var(--cream-border);
+      overflow: hidden;
+      margin-bottom: 20px;
+    }
+    .wf-progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--choco-main), #8D6E63);
+      transition: width 0.45s ease;
+    }
+    .wf-grid {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: 12px;
+    }
+    @media (max-width: 1100px) { .wf-grid { grid-template-columns: repeat(3, 1fr); } }
+    @media (max-width: 640px) { .wf-grid { grid-template-columns: 1fr; } }
+    .wf-node {
+      background: var(--cream-soft);
+      border: 2px solid var(--cream-border);
+      border-radius: 16px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      transition: all 0.25s ease;
+      opacity: 0.72;
+    }
+    .wf-node.is-done {
+      opacity: 1;
+      background: var(--ok-bg);
+      border-color: var(--ok-border);
+      color: var(--ok-text);
+    }
+    .wf-node.is-running {
+      opacity: 1;
+      background: #FFF8EE;
+      border-color: var(--choco-main);
+      color: var(--choco-dark);
+      animation: pulseGlow 1.6s infinite;
+    }
+    .wf-node.is-error {
+      opacity: 1;
+      background: var(--err-bg);
+      border-color: var(--err-border);
+      color: var(--err-text);
+    }
+    .wf-node-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .wf-node-title { font-weight: 700; font-size: 0.94rem; line-height: 1.35; }
+    .wf-node-est { font-size: 0.8rem; opacity: 0.85; }
 
     /* Upload Dropzone */
     .upload-box {
@@ -390,6 +461,17 @@
       <span>Otomasi sedang berjalan di server Nakama. Input dikunci sementara hingga proses selesai.</span>
     </div>
 
+    <!-- Visual Workflow Dinamis -->
+    <section class="card" style="max-width:1280px;margin:0 auto 28px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:10px;">
+        <h2 style="margin:0;"><i data-lucide="git-branch" style="width:24px;height:24px;"></i> Visual Workflow Dinamis</h2>
+        <span id="wfPercentBadge" class="badge" style="margin:0;">Progres: 0%</span>
+      </div>
+      <p class="subtitle" style="margin-bottom:16px;">Status real-time setiap tahap otomasi (Jalur A Kalodata &amp; Jalur B Kuota Gemini berjalan paralel).</p>
+      <div class="wf-progress-bar"><div id="wfProgressFill" class="wf-progress-fill"></div></div>
+      <div id="wfGrid" class="wf-grid"></div>
+    </section>
+
     <main class="container">
       <!-- Control Panel -->
       <section class="card">
@@ -397,6 +479,18 @@
         <p class="subtitle">URL n8n &amp; daftar nomor WhatsApp dikelola aman di server.</p>
 
         <form id="triggerForm">
+          <label for="modelSelect">
+            <i data-lucide="cpu" style="width:18px;height:18px;"></i> Model AI OpenCode
+          </label>
+          <select id="modelSelect">
+            <option value="sensenova/sensenova-6.8-flash-lite">SenseNova 6.8 Flash-Lite (Variant High)</option>
+            <option value="logfare/logfare/auto">Logfare Auto (DeepSeek/Fast Router)</option>
+            <option value="opencode/deepseek-v4.1-flash-free">OpenCode DeepSeek V4.1 Flash (Free)</option>
+            <option value="opencode/big-pickle">OpenCode Big Pickle (Free)</option>
+            <option value="opencode/mimo-v2.6-flash-free">OpenCode MiMo V2.6 Flash (Free)</option>
+            <option value="logfare/deepseek-v3.2">Logfare DeepSeek V3.2 (Perlu Opt-in /consent)</option>
+          </select>
+
           <label for="customPrompt">
             <i data-lucide="sparkles" style="width:18px;height:18px;"></i> Prompting Custom (Opsional)
           </label>
@@ -521,6 +615,7 @@
     const logoutBtn = document.getElementById('logoutBtn');
 
     const triggerForm = document.getElementById('triggerForm');
+    const modelSelectEl = document.getElementById('modelSelect');
     const customPromptEl = document.getElementById('customPrompt');
     const saveBtn = document.getElementById('saveBtn');
     const submitBtn = document.getElementById('submitBtn');
@@ -542,6 +637,7 @@
 
     function setFormLocked(locked) {
       isLocked = locked;
+      modelSelectEl.disabled = locked;
       customPromptEl.disabled = locked;
       imageInput.disabled = locked;
       saveBtn.disabled = locked;
@@ -565,6 +661,9 @@
         const res = await fetch('trigger.php?action=draft');
         if (!res.ok) return;
         const data = await res.json();
+        if (data.model) {
+          modelSelectEl.value = data.model;
+        }
         if (typeof data.custom_prompt === 'string') {
           customPromptEl.value = data.custom_prompt;
         }
@@ -695,6 +794,44 @@
       });
     }
 
+    const WF_META = [
+      { id: 'folder', tag: 'Step 1', title: 'Buat Folder Run', est: '~1 dtk' },
+      { id: 'kalodata', tag: 'Paralel 2A', title: 'Scrape Kalodata', est: '~15 dtk' },
+      { id: 'quota', tag: 'Paralel 2B', title: 'Cek Kuota Gemini', est: '~20 dtk' },
+      { id: 'plan', tag: 'Step 3', title: 'Plan & 3 Scene', est: '~15 dtk' },
+      { id: 'draft', tag: 'Step 4', title: 'Gambar Draft', est: '~2-5 mnt' },
+      { id: 'video', tag: 'Step 5', title: 'Video 3 Scene', est: '~5-10 mnt' },
+      { id: 'whatsapp', tag: 'Step 6', title: 'Kirim WhatsApp', est: '~5 dtk' }
+    ];
+
+    function renderWorkflowMap(stepsObj, planData) {
+      const wfGrid = document.getElementById('wfGrid');
+      const wfFill = document.getElementById('wfProgressFill');
+      const wfBadge = document.getElementById('wfPercentBadge');
+      const estMap = {};
+      if (planData && Array.isArray(planData.steps)) {
+        planData.steps.forEach((s) => { if (s.id) estMap[s.id] = s.estimate || s.est; });
+      }
+      const stObj = stepsObj || {};
+      let doneCount = 0;
+      wfGrid.innerHTML = WF_META.map((m) => {
+        const st = stObj[m.id] || 'pending';
+        if (st === 'done') doneCount++;
+        const cls = st === 'done' ? 'is-done' : (st === 'running' ? 'is-running' : (st === 'error' ? 'is-error' : ''));
+        const statusTxt = st === 'done' ? 'Selesai' : (st === 'running' ? 'Berjalan...' : (st === 'error' ? 'Gagal' : 'Menunggu'));
+        const est = estMap[m.id] || m.est;
+        return '<div class="wf-node ' + cls + '">' +
+          '<div class="wf-node-head"><span>' + m.tag + '</span><span>' + statusTxt + '</span></div>' +
+          '<div class="wf-node-title">' + m.title + '</div>' +
+          '<div class="wf-node-est">Est: ' + est + '</div>' +
+        '</div>';
+      }).join('');
+      const pct = Math.round((doneCount / WF_META.length) * 100);
+      wfFill.style.width = pct + '%';
+      wfBadge.textContent = 'Progres: ' + pct + '%';
+    }
+    renderWorkflowMap({}, null);
+
     async function fetchLiveStatus() {
       try {
         const res = await fetch('trigger.php?action=status');
@@ -710,6 +847,7 @@
         agentBadge.textContent = st;
         agentBadge.className = 'badge ' + (st === 'running' ? 'running' : '');
         setFormLocked(st === 'running');
+        renderWorkflowMap(data.workflow_steps, data.plan);
 
         const usageBadge = document.getElementById('usageBadge');
         if (data.usage && (data.usage.current_percent || data.usage.weekly_percent)) {
@@ -882,6 +1020,7 @@
       statusBox.className = 'status';
       try {
         const fd = new FormData();
+        fd.append('model', modelSelectEl.value);
         fd.append('custom_prompt', customPromptEl.value.trim());
         fd.append('existing_urls', JSON.stringify(savedUrls));
         selectedFiles.forEach((f) => fd.append('images[]', f));
@@ -916,6 +1055,7 @@
 
       try {
         const fd = new FormData();
+        fd.append('model', modelSelectEl.value);
         fd.append('custom_prompt', customPromptEl.value.trim());
         fd.append('existing_urls', JSON.stringify(savedUrls));
         selectedFiles.forEach((f) => fd.append('images[]', f));
