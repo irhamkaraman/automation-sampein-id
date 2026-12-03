@@ -198,11 +198,29 @@
     }
     .wf-grid {
       display: grid;
-      grid-template-columns: repeat(7, minmax(0, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
       gap: 12px;
     }
-    @media (max-width: 1100px) { .wf-grid { grid-template-columns: repeat(3, 1fr); } }
     @media (max-width: 640px) { .wf-grid { grid-template-columns: 1fr; } }
+    .debate-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 14px;
+    }
+    @media (max-width: 640px) { .debate-grid { grid-template-columns: 1fr; } }
+    .debate-box {
+      padding: 16px;
+      border-radius: 14px;
+      background: var(--cream-soft);
+      border: 2px solid var(--cream-border);
+      font-size: 0.92rem;
+      word-break: break-word;
+    }
+    .debate-box.winner {
+      background: var(--ok-bg);
+      border-color: var(--ok-border);
+      color: var(--ok-text);
+    }
     .wf-node {
       background: var(--cream-soft);
       border: 2px solid var(--cream-border);
@@ -467,9 +485,21 @@
         <h2 style="margin:0;"><i data-lucide="git-branch" style="width:24px;height:24px;"></i> Visual Workflow Dinamis</h2>
         <span id="wfPercentBadge" class="badge" style="margin:0;">Progres: 0%</span>
       </div>
-      <p class="subtitle" style="margin-bottom:16px;">Status real-time setiap tahap otomasi (Jalur A Kalodata &amp; Jalur B Kuota Gemini berjalan paralel).</p>
+      <p class="subtitle" style="margin-bottom:16px;">Status real-time dari Master Agent &rarr; 5 Agent Paralel &rarr; Debat Jangka Panjang &rarr; Kalodata/Gemini &rarr; WhatsApp.</p>
       <div class="wf-progress-bar"><div id="wfProgressFill" class="wf-progress-fill"></div></div>
       <div id="wfGrid" class="wf-grid"></div>
+    </section>
+
+    <!-- Live Sesi Perdebatan Agent -->
+    <section class="card" style="max-width:1280px;margin:0 auto 28px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:10px;">
+        <h2 style="margin:0;"><i data-lucide="messages-square" style="width:24px;height:24px;"></i> Live Sesi Perdebatan Agent</h2>
+        <span id="debateBadge" class="badge" style="margin:0;">Menunggu sesi</span>
+      </div>
+      <p class="subtitle" style="margin-bottom:18px;">Pantau langsung Master Agent, 5 Agent Kategori Paralel, Agent Perangkum, dan Debat Keputusan Jangka Panjang (tersimpan di <code>debate.json</code>).</p>
+      <div id="debateContainer" style="display:grid;gap:16px;">
+        <div class="debate-box">Belum ada sesi perdebatan aktif. Klik <strong>Jalankan</strong> untuk memulai debat agent.</div>
+      </div>
     </section>
 
     <main class="container">
@@ -796,13 +826,81 @@
 
     const WF_META = [
       { id: 'folder', tag: 'Step 1', title: 'Buat Folder Run', est: '~1 dtk' },
-      { id: 'kalodata', tag: 'Paralel 2A', title: 'Scrape Kalodata', est: '~15 dtk' },
-      { id: 'quota', tag: 'Paralel 2B', title: 'Cek Kuota Gemini', est: '~20 dtk' },
-      { id: 'plan', tag: 'Step 3', title: 'Plan & 3 Scene', est: '~15 dtk' },
-      { id: 'draft', tag: 'Step 4', title: 'Gambar Draft', est: '~2-5 mnt' },
-      { id: 'video', tag: 'Step 5', title: 'Video 3 Scene', est: '~5-10 mnt' },
-      { id: 'whatsapp', tag: 'Step 6', title: 'Kirim WhatsApp', est: '~5 dtk' }
+      { id: 'master', tag: 'Step 2', title: 'Master Agent', est: '~5 dtk' },
+      { id: 'agents5', tag: 'Paralel 5x', title: '5 Agent Kategori', est: '~8 dtk' },
+      { id: 'summarize', tag: 'Step 4', title: 'Perangkum Debat 1', est: '~5 dtk' },
+      { id: 'longterm', tag: 'Step 5', title: 'Debat Jangka Panjang', est: '~5 dtk' },
+      { id: 'kalodata', tag: 'Paralel 6A', title: 'Scrape Kalodata', est: '~15 dtk' },
+      { id: 'quota', tag: 'Paralel 6B', title: 'Cek Kuota Gemini', est: '~20 dtk' },
+      { id: 'plan', tag: 'Step 7', title: 'Plan & 3 Scene', est: '~15 dtk' },
+      { id: 'draft', tag: 'Step 8', title: 'Gambar Draft', est: '~2-5 mnt' },
+      { id: 'video', tag: 'Step 9', title: 'Video 3 Scene', est: '~5-10 mnt' },
+      { id: 'whatsapp', tag: 'Step 10', title: 'Kirim WhatsApp', est: '~5 dtk' }
     ];
+
+    function escHtml(s) {
+      return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    }
+
+    function renderDebateLive(debate) {
+      const box = document.getElementById('debateContainer');
+      const badge = document.getElementById('debateBadge');
+      if (!debate || (!debate.master && !(debate.category_agents || []).length)) {
+        badge.textContent = 'Menunggu sesi';
+        badge.className = 'badge';
+        return;
+      }
+      const blocks = [];
+      if (debate.master) {
+        const cats = (debate.master.categories || []).map((c) => c.category).join(', ');
+        const avoided = (debate.master.avoided_products || []).length;
+        blocks.push(
+          '<div class="debate-box">' +
+          '<div style="font-weight:700;margin-bottom:6px;">🧠 Master Agent (Riwayat Produk Dihindari: ' + avoided + ')</div>' +
+          '<div style="margin-bottom:8px;">' + escHtml(debate.master.trend_analysis) + '</div>' +
+          '<div style="font-size:0.85rem;color:var(--choco-muted);"><strong>5 Kategori Terpilih:</strong> ' + escHtml(cats) + '</div>' +
+          '</div>'
+        );
+      }
+      if (Array.isArray(debate.category_agents) && debate.category_agents.length > 0) {
+        const cards = debate.category_agents.map((a) =>
+          '<div class="debate-box">' +
+          '<div style="font-weight:700;font-size:0.86rem;color:var(--choco-main);margin-bottom:4px;">Agent #' + a.agent_index + ' &bull; ' + escHtml(a.category) + ' (Skor: ' + (a.confidence_score || '-') + ')</div>' +
+          '<div style="font-weight:700;margin-bottom:6px;">' + escHtml(a.candidate_product) + '</div>' +
+          '<div style="font-size:0.84rem;margin-bottom:4px;"><strong>Pro:</strong> ' + escHtml(a.argument_pro) + '</div>' +
+          '<div style="font-size:0.84rem;color:var(--choco-muted);"><strong>Kontra:</strong> ' + escHtml(a.argument_con) + '</div>' +
+          '</div>'
+        ).join('');
+        blocks.push('<div class="debate-grid">' + cards + '</div>');
+      }
+      if (debate.summary) {
+        blocks.push(
+          '<div class="debate-box">' +
+          '<div style="font-weight:700;margin-bottom:6px;">📋 Rangkuman Agent Perangkum (Debat 1)</div>' +
+          '<div>' + escHtml(debate.summary.summary_text) + '</div>' +
+          '</div>'
+        );
+      }
+      if (debate.longterm_debate || debate.final_decision) {
+        const fd = debate.final_decision || {};
+        const lt = debate.longterm_debate || {};
+        blocks.push(
+          '<div class="debate-box winner">' +
+          '<div style="font-weight:700;margin-bottom:6px;">🏆 Keputusan Jangka Panjang &amp; Pemenang Final (Akurasi: ' + (fd.accuracy_score || '-') + '%)</div>' +
+          '<div style="font-weight:700;font-size:1.05rem;margin-bottom:6px;">' + escHtml(fd.selected_product) + ' (' + escHtml(fd.category) + ')</div>' +
+          '<div style="font-size:0.88rem;margin-bottom:4px;"><strong>Pro Jangka Panjang:</strong> ' + escHtml(lt.pro_longterm_argument) + '</div>' +
+          '<div style="font-size:0.88rem;margin-bottom:4px;"><strong>Mitigasi Risiko:</strong> ' + escHtml(lt.counter_longterm_argument) + '</div>' +
+          '<div style="font-size:0.88rem;"><strong>Alasan Final:</strong> ' + escHtml(fd.reason) + '</div>' +
+          '</div>'
+        );
+        badge.textContent = 'Keputusan Final Siap';
+        badge.className = 'badge running';
+      } else {
+        badge.textContent = 'Sedang Berdebat (' + ((debate.category_agents || []).length) + '/5 Agent)';
+        badge.className = 'badge running';
+      }
+      box.innerHTML = blocks.join('');
+    }
 
     function renderWorkflowMap(stepsObj, planData) {
       const wfGrid = document.getElementById('wfGrid');
@@ -848,6 +946,7 @@
         agentBadge.className = 'badge ' + (st === 'running' ? 'running' : '');
         setFormLocked(st === 'running');
         renderWorkflowMap(data.workflow_steps, data.plan);
+        renderDebateLive(data.debate);
 
         const usageBadge = document.getElementById('usageBadge');
         if (data.usage && (data.usage.current_percent || data.usage.weekly_percent)) {
