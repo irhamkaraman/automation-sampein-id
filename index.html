@@ -883,6 +883,8 @@
             ? a.products.map((p, i) =>
                 '<div style="padding:8px 10px;border-radius:10px;background:var(--cream-card);border:1px solid var(--cream-border);margin-bottom:6px;">' +
                 '<div style="font-weight:700;font-size:0.86rem;">' + (i + 1) + '. ' + escHtml(p.product_name) + '</div>' +
+                (p.shop_name ? '<div style="font-size:0.78rem;color:var(--choco-dark);margin:2px 0;">🏬 <strong>Toko:</strong> ' + escHtml(p.shop_name) + (p.seller_identity ? ' (' + escHtml(p.seller_identity) + ')' : '') + (p.seller_origin ? ' &bull; ' + escHtml(p.seller_origin) : '') + '</div>' : '') +
+                (p.product_details ? '<div style="font-size:0.77rem;color:var(--choco-dark);margin:2px 0;">📝 <strong>Detail:</strong> ' + escHtml(p.product_details) + '</div>' : '') +
                 '<div style="font-size:0.78rem;color:var(--choco-muted);margin:2px 0;">Tren Jangka Panjang: ' + escHtml(p.longterm_trend) + '</div>' +
                 '<div style="font-size:0.78rem;font-weight:700;color:var(--choco-main);">Skor: ' + (p.total_score || '-') + ' (Longterm: ' + (p.longterm_score || '-') + ')</div>' +
                 '</div>'
@@ -926,7 +928,7 @@
         const rows = matrix.map((p) =>
           '<tr style="border-bottom:1px solid var(--cream-border);">' +
           '<td style="padding:8px 6px;">A' + (p.agent_index || '?') + '</td>' +
-          '<td style="padding:8px 6px;font-weight:600;">' + escHtml(p.product_name) + '</td>' +
+          '<td style="padding:8px 6px;"><div style="font-weight:600;">' + escHtml(p.product_name) + '</div>' + (p.shop_name ? '<div style="font-size:0.74rem;color:var(--choco-muted);">' + escHtml(p.shop_name) + (p.seller_origin ? ' (' + escHtml(p.seller_origin) + ')' : '') + '</div>' : '') + '</td>' +
           '<td style="padding:8px 6px;">' + (p.trend_score || '-') + '</td>' +
           '<td style="padding:8px 6px;">' + (p.longterm_score || '-') + '</td>' +
           '<td style="padding:8px 6px;">' + (p.margin_score || '-') + '</td>' +
@@ -959,6 +961,8 @@
           '<div class="debate-box winner">' +
           '<div style="font-weight:700;margin-bottom:6px;">🏆 Keputusan Jangka Panjang &amp; Pemenang Final (Akurasi: ' + (fd.accuracy_score || '-') + '%)</div>' +
           '<div style="font-weight:700;font-size:1.05rem;margin-bottom:6px;">' + escHtml(fd.selected_product) + ' (' + escHtml(fd.category) + ')</div>' +
+          (fd.shop_name ? '<div style="font-size:0.88rem;margin-bottom:4px;"><strong>Toko &amp; Identitas Penjual:</strong> ' + escHtml(fd.shop_name) + (fd.seller_identity ? ' (' + escHtml(fd.seller_identity) + ')' : '') + (fd.seller_origin ? ' &bull; ' + escHtml(fd.seller_origin) : '') + '</div>' : '') +
+          (fd.product_details ? '<div style="font-size:0.88rem;margin-bottom:4px;"><strong>Detail Lengkap Produk:</strong> ' + escHtml(fd.product_details) + '</div>' : '') +
           '<div style="font-size:0.88rem;margin-bottom:4px;"><strong>Pro Jangka Panjang:</strong> ' + escHtml(lt.pro_longterm_argument) + '</div>' +
           '<div style="font-size:0.88rem;margin-bottom:4px;"><strong>Mitigasi Risiko:</strong> ' + escHtml(lt.counter_longterm_argument) + '</div>' +
           (lt.planning_analysis ? '<div style="font-size:0.88rem;margin-bottom:4px;"><strong>Analisis Perencanaan:</strong> ' + escHtml(lt.planning_analysis) + '</div>' : '') +
@@ -1087,9 +1091,12 @@
 
         if (data.trending && data.trending.product_name) {
           trendingInfo.innerHTML =
-            '<strong>' + data.trending.product_name + '</strong><br>' +
-            'Kategori: ' + (data.trending.category || '-') + '<br>' +
-            'Penjualan: ' + (data.trending.estimated_sales || '-') + ' | Revenue: ' + (data.trending.revenue || '-');
+            '<strong>' + escHtml(data.trending.product_name) + '</strong><br>' +
+            'Kategori: ' + escHtml(data.trending.category || '-') +
+            (data.trending.shop && data.trending.shop !== '-' ? ' | Toko: <strong>' + escHtml(data.trending.shop) + '</strong>' + (data.trending.seller_origin ? ' (' + escHtml(data.trending.seller_origin) + ')' : '') : '') + '<br>' +
+            (data.trending.seller_identity ? 'Identitas Penjual: ' + escHtml(data.trending.seller_identity) + '<br>' : '') +
+            (data.trending.product_details && data.trending.product_details !== '-' ? 'Detail: ' + escHtml(data.trending.product_details) + '<br>' : '') +
+            'Penjualan: ' + escHtml(data.trending.estimated_sales || '-') + ' | Revenue: ' + escHtml(data.trending.revenue || '-');
         }
         if (data.has_image) {
           if (!productImg.dataset.loaded) {
