@@ -525,11 +525,12 @@
             <i data-lucide="cpu" style="width:18px;height:18px;"></i> Model AI OpenCode
           </label>
           <select id="modelSelect">
-            <option value="sensenova/sensenova-6.8-flash-lite">SenseNova 6.8 Flash-Lite (Variant High)</option>
-            <option value="logfare/logfare/auto">Logfare Auto (DeepSeek/Fast Router)</option>
+            <option value="sensenova/sensenova-6.8-flash-lite">SenseNova 6.8 Flash-Lite (Cepat + Fallback Otomatis)</option>
+            <option value="freellm/auto:default">FreeLLM Auto (Super Cepat ~3 dtk)</option>
             <option value="opencode/deepseek-v4.1-flash-free">OpenCode DeepSeek V4.1 Flash (Free)</option>
             <option value="opencode/big-pickle">OpenCode Big Pickle (Free)</option>
             <option value="opencode/mimo-v2.6-flash-free">OpenCode MiMo V2.6 Flash (Free)</option>
+            <option value="logfare/logfare/auto">Logfare Auto (DeepSeek/Fast Router)</option>
             <option value="logfare/deepseek-v3.2">Logfare DeepSeek V3.2 (Perlu Opt-in /consent)</option>
           </select>
 
@@ -860,15 +861,17 @@
       if (!debate || (!debate.master && !(debate.category_agents || []).length)) {
         badge.textContent = 'Menunggu sesi';
         badge.className = 'badge';
+        box.innerHTML = '<div class="debate-box">Belum ada sesi perdebatan aktif. Klik <strong>Jalankan</strong> untuk memulai debat agent.</div>';
         return;
       }
       const blocks = [];
       if (debate.master) {
         const cats = (debate.master.categories || []).map((c) => c.category).join(', ');
         const avoided = (debate.master.avoided_products || []).length;
+        const mTag = debate.master.model_used ? ' &bull; ' + escHtml(debate.master.model_used) : '';
         blocks.push(
           '<div class="debate-box">' +
-          '<div style="font-weight:700;margin-bottom:6px;">🧠 Master Agent (Riwayat Produk Dihindari: ' + avoided + ')</div>' +
+          '<div style="font-weight:700;margin-bottom:6px;">🧠 Master Agent (Riwayat Dihindari: ' + avoided + mTag + ')</div>' +
           '<div style="margin-bottom:8px;">' + escHtml(debate.master.trend_analysis) + '</div>' +
           '<div style="font-size:0.85rem;color:var(--choco-muted);"><strong>5 Kategori Terpilih (x2 Produk):</strong> ' + escHtml(cats) + '</div>' +
           '</div>'
@@ -885,8 +888,13 @@
                 '</div>'
               ).join('')
             : '<div style="font-weight:700;margin-bottom:6px;">' + escHtml(a.candidate_product) + '</div>';
+          const verTag = a.goal_verified === true ? '✓ Valid' : (a.goal_verified === false ? '↻ Fallback' : '');
+          const modelInfo = a.model_used ? escHtml(a.model_used) : '';
           return '<div class="debate-box">' +
-            '<div style="font-weight:700;font-size:0.86rem;color:var(--choco-main);margin-bottom:8px;">Agent #' + a.agent_index + ' &bull; ' + escHtml(a.category) + '</div>' +
+            '<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:8px;">' +
+            '<span style="font-weight:700;font-size:0.86rem;color:var(--choco-main);">Agent #' + a.agent_index + ' &bull; ' + escHtml(a.category) + '</span>' +
+            (modelInfo || verTag ? '<span style="font-size:0.72rem;color:var(--choco-muted);font-weight:600;">' + modelInfo + (verTag ? ' ' + verTag : '') + '</span>' : '') +
+            '</div>' +
             prods +
             '<div style="font-size:0.82rem;margin-top:6px;"><strong>Pro:</strong> ' + escHtml(a.argument_pro) + '</div>' +
             '<div style="font-size:0.82rem;color:var(--choco-muted);"><strong>Kontra:</strong> ' + escHtml(a.argument_con) + '</div>' +
@@ -971,9 +979,8 @@
       const wfFill = document.getElementById('wfProgressFill');
       const wfBadge = document.getElementById('wfPercentBadge');
       const estMap = {};
-      if (planData && Array.isArray(planData.steps)) {
-        planData.steps.forEach((s) => { if (s.id) estMap[s.id] = s.estimate || s.est; });
-      }
+      const planSteps = Array.isArray(planData) ? planData : (planData && Array.isArray(planData.steps) ? planData.steps : []);
+      planSteps.forEach((s) => { if (s.id) estMap[s.id] = s.estimate || s.est; });
       const stObj = stepsObj || {};
       let doneCount = 0;
       wfGrid.innerHTML = WF_META.map((m) => {
@@ -1009,6 +1016,12 @@
         agentBadge.textContent = st;
         agentBadge.className = 'badge ' + (st === 'running' ? 'running' : '');
         setFormLocked(st === 'running');
+        const bannerTextEl = document.querySelector('#runningBanner span');
+        if (bannerTextEl) {
+          bannerTextEl.textContent = data.retry_info
+            ? ('Otomasi berjalan • ' + data.retry_info)
+            : 'Otomasi sedang berjalan di server Nakama. Input dikunci sementara hingga proses selesai.';
+        }
         renderWorkflowMap(data.workflow_steps, data.plan);
         renderDebateLive(data.debate, data.has_chart);
 
