@@ -463,6 +463,85 @@
     }
     .matrix-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; margin-top: 12px; border-radius: 12px; border: 1px solid var(--cream-border); background: var(--cream-card); }
 
+    /* Galeri Video Final & Penjadwalan */
+    .final-videos-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr));
+      gap: 18px;
+    }
+    .final-video-card {
+      background: var(--cream-soft);
+      border: 2px solid var(--cream-border);
+      border-radius: 16px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      min-width: 0;
+    }
+    .final-video-folder {
+      font-weight: 700;
+      font-size: 0.94rem;
+      color: var(--choco-dark);
+      text-align: center;
+      word-break: break-all;
+      line-height: 1.3;
+    }
+    .final-video-player {
+      width: 100%;
+      aspect-ratio: 9 / 16;
+      max-height: 410px;
+      border-radius: 12px;
+      border: 1.5px solid var(--cream-border);
+      background: #000;
+      display: block;
+    }
+    .sched-presets {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .sched-form-row {
+      display: grid;
+      grid-template-columns: 120px minmax(0, 1fr) auto;
+      gap: 8px;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+    .sched-form-row input {
+      margin: 0;
+      padding: 10px 12px;
+      font-size: 0.92rem;
+    }
+    .sched-list {
+      display: grid;
+      gap: 10px;
+    }
+    .sched-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 14px;
+      background: var(--cream-soft);
+      border: 1.5px solid var(--cream-border);
+      border-radius: 14px;
+      flex-wrap: wrap;
+    }
+    .sched-item.is-off { opacity: 0.65; }
+    .sched-time {
+      font-weight: 800;
+      font-size: 1.02rem;
+      color: var(--choco-dark);
+    }
+    .sched-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
     @media (max-width: 840px) {
       .draft-scenes-layout { grid-template-columns: 1fr; gap: 18px; }
       .draft-media-col { position: static; }
@@ -472,6 +551,7 @@
       .acc-head { padding: 12px; }
       .acc-body { padding: 0 12px 12px; }
       .btn-chip { padding: 6px 10px; font-size: 0.76rem; }
+      .sched-form-row { grid-template-columns: 1fr; }
     }
     .debate-box {
       padding: 16px;
@@ -746,6 +826,17 @@
       <span>Otomasi sedang berjalan di server Nakama. Input dikunci sementara hingga proses selesai.</span>
     </div>
 
+    <!-- Video Final Per Folder (Paling Atas) -->
+    <section id="finalVideosSection" class="card" style="max-width:1280px;margin:0 auto 28px;">
+      <div class="section-head">
+        <h2 style="margin:0;"><i data-lucide="film" style="width:24px;height:24px;"></i> Video Final</h2>
+        <span id="finalVideosBadge" class="badge" style="margin:0;">0 Video</span>
+      </div>
+      <div id="finalVideosGrid" class="final-videos-grid" style="margin-top:16px;">
+        <div style="color:var(--choco-muted);font-size:0.95rem;">Memuat daftar video final...</div>
+      </div>
+    </section>
+
     <!-- Visual Workflow Dinamis -->
     <section class="card" style="max-width:1280px;margin:0 auto 28px;">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:10px;">
@@ -774,6 +865,7 @@
     </section>
 
     <main class="container">
+      <div style="display:grid;gap:28px;min-width:0;">
       <!-- Control Panel -->
       <section class="card">
         <h2><i data-lucide="sliders-horizontal" style="width:24px;height:24px;"></i> Kontrol Eksekusi</h2>
@@ -823,6 +915,36 @@
 
         <div id="statusBox" class="status"></div>
       </section>
+
+      <!-- Penjadwalan Otomatis n8n & Server -->
+      <section id="scheduleSection" class="card">
+        <div class="section-head">
+          <h2 style="margin:0;"><i data-lucide="calendar-clock" style="width:24px;height:24px;"></i> Penjadwalan Otomatis</h2>
+          <span id="schedNextBadge" class="badge" style="margin:0;">WIB</span>
+        </div>
+        <p class="subtitle" style="margin-bottom:16px;">Aktif otomatis di n8n (default 07:00 WIB) dan tersimpan permanen di server. Tambah jadwal kapan saja.</p>
+
+        <div class="sched-presets">
+          <button type="button" class="btn-chip" onclick="quickAddSchedule('07:00','Pagi')">+ 07:00 Pagi</button>
+          <button type="button" class="btn-chip" onclick="quickAddSchedule('13:00','Siang')">+ 13:00 Siang</button>
+          <button type="button" class="btn-chip" onclick="quickAddSchedule('18:00','Malam')">+ 18:00 Malam</button>
+          <button type="button" class="btn-chip" onclick="quickAddSchedule('00:00','Tengah Malam')">+ 00:00 Malam</button>
+        </div>
+
+        <div class="sched-form-row">
+          <input type="time" id="schedTimeInput" value="07:00" aria-label="Jam jadwal" />
+          <input type="text" id="schedLabelInput" placeholder="Label (mis. Siang)" maxlength="40" />
+          <button type="button" id="schedAddBtn" class="btn" style="width:auto;padding:11px 16px;font-size:0.9rem;">
+            <i data-lucide="plus" style="width:17px;height:17px;"></i> Tambah
+          </button>
+        </div>
+
+        <div id="schedList" class="sched-list">
+          <div style="color:var(--choco-muted);font-size:0.9rem;">Memuat jadwal n8n/server...</div>
+        </div>
+        <div id="schedStatusBox" class="status" style="margin-top:14px;"></div>
+      </section>
+      </div>
 
       <!-- Live Monitor -->
       <section class="card">
@@ -1002,6 +1124,7 @@
           appView.classList.remove('hidden');
           lucide.createIcons();
           await loadDraft();
+          loadSchedules();
           startPolling();
         }
       } catch (e) {
@@ -1026,6 +1149,7 @@
           appView.classList.remove('hidden');
           lucide.createIcons();
           await loadDraft();
+          loadSchedules();
           startPolling();
         } else {
           throw new Error(data.error || 'Password salah');
@@ -1475,6 +1599,8 @@
             : 'Otomasi sedang berjalan di server Nakama. Input dikunci sementara hingga proses selesai.';
         }
         renderWorkflowMap(data.workflow_steps, data.plan);
+        renderFinalVideos(data.final_videos, data.folders);
+        if (data.schedules) renderSchedules(data.schedules);
         renderDebateLive(data.debate, data.has_chart);
 
         const usageBadge = document.getElementById('usageBadge');
@@ -1635,6 +1761,128 @@
         }
       }
     };
+
+    let lastFinalVideosKey = '';
+    function renderFinalVideos(finalVideos, folders) {
+      const grid = document.getElementById('finalVideosGrid');
+      const badge = document.getElementById('finalVideosBadge');
+      if (!grid) return;
+
+      let list = Array.isArray(finalVideos) ? finalVideos : [];
+      if (list.length === 0 && Array.isArray(folders)) {
+        list = folders
+          .filter((fld) => fld.has_video || (Array.isArray(fld.files) && fld.files.some((f) => f.name === 'video_1.mp4')))
+          .map((fld) => ({ folder: fld.folder, path: fld.video_path || (fld.folder + '/video_1.mp4') }));
+      }
+
+      if (badge) badge.textContent = list.length + ' Video';
+      const key = JSON.stringify(list);
+      if (key === lastFinalVideosKey) return;
+      lastFinalVideosKey = key;
+
+      if (list.length === 0) {
+        grid.innerHTML = '<div style="color:var(--choco-muted);font-size:0.95rem;">Belum ada video final yang selesai dibuat.</div>';
+        return;
+      }
+
+      grid.innerHTML = list.map((item) => {
+        const src = 'trigger.php?action=media&path=' + encodeURIComponent(item.path);
+        return '<div class="final-video-card">' +
+          '<div class="final-video-folder">' + escHtml(item.folder) + '</div>' +
+          '<video class="final-video-player" controls playsinline preload="metadata" src="' + src + '"></video>' +
+        '</div>';
+      }).join('');
+    }
+
+    let lastSchedulesKey = '';
+    function renderSchedules(schedData) {
+      const listEl = document.getElementById('schedList');
+      const badge = document.getElementById('schedNextBadge');
+      if (!listEl || !schedData) return;
+
+      const items = Array.isArray(schedData.schedules) ? schedData.schedules : [];
+      if (badge) {
+        badge.textContent = schedData.next_run && schedData.next_run !== '-'
+          ? ('Berikutnya: ' + schedData.next_run)
+          : 'Tidak ada aktif';
+      }
+
+      const key = JSON.stringify({ items, last: schedData.last_triggered || {} });
+      if (key === lastSchedulesKey) return;
+      lastSchedulesKey = key;
+
+      if (items.length === 0) {
+        listEl.innerHTML = '<div style="color:var(--choco-muted);font-size:0.9rem;">Belum ada jadwal aktif. Tambahkan jam di atas.</div>';
+        return;
+      }
+
+      const lastMap = schedData.last_triggered || {};
+      listEl.innerHTML = items.map((s) => {
+        const active = Boolean(s.enabled);
+        const lastRun = lastMap[s.id] ? (' &bull; Terakhir: ' + escHtml(lastMap[s.id])) : '';
+        return '<div class="sched-item ' + (active ? '' : 'is-off') + '">' +
+          '<div style="min-width:0;">' +
+            '<div class="sched-time">' + escHtml(s.time) + ' WIB</div>' +
+            '<div style="font-size:0.8rem;color:var(--choco-muted);">' + escHtml(s.label || 'Otomatis') + lastRun + '</div>' +
+          '</div>' +
+          '<div class="sched-actions">' +
+            '<button type="button" class="btn-chip" onclick="manageSchedule(\'toggle\',{id:\'' + escHtml(s.id) + '\'})">' + (active ? 'Aktif' : 'Nonaktif') + '</button>' +
+            '<button type="button" class="btn-chip" style="color:var(--err-text);border-color:var(--err-border);" onclick="manageSchedule(\'delete\',{id:\'' + escHtml(s.id) + '\'})">Hapus</button>' +
+          '</div>' +
+        '</div>';
+      }).join('');
+    }
+
+    async function loadSchedules() {
+      try {
+        const res = await fetch('trigger.php?action=schedules');
+        if (!res.ok) return;
+        const data = await res.json();
+        if (data && data.ok) renderSchedules(data);
+      } catch (e) {
+        console.error(e);
+      }
+    }
+
+    async function manageSchedule(action, extra) {
+      const box = document.getElementById('schedStatusBox');
+      if (box) { box.className = 'status'; box.textContent = ''; }
+      try {
+        const res = await fetch('trigger.php?action=schedules', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(Object.assign({ action }, extra || {}))
+        });
+        const data = await res.json();
+        if (!res.ok || data.ok === false) {
+          throw new Error(data.detail || data.error || 'Gagal menyimpan jadwal');
+        }
+        lastSchedulesKey = '';
+        renderSchedules(data);
+        if (box) {
+          box.className = 'status ok';
+          box.textContent = 'Jadwal tersimpan di server & aktif di n8n.';
+        }
+      } catch (err) {
+        if (box) {
+          box.className = 'status err';
+          box.textContent = 'Error: ' + err.message;
+        }
+      }
+    }
+
+    window.quickAddSchedule = (time, label) => manageSchedule('add', { time, label });
+    window.manageSchedule = manageSchedule;
+
+    const schedAddBtn = document.getElementById('schedAddBtn');
+    if (schedAddBtn) {
+      schedAddBtn.addEventListener('click', () => {
+        const t = (document.getElementById('schedTimeInput').value || '').trim();
+        const l = (document.getElementById('schedLabelInput').value || '').trim();
+        if (!t) return;
+        manageSchedule('add', { time: t, label: l });
+      });
+    }
 
     refreshBtn.addEventListener('click', fetchLiveStatus);
 

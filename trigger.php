@@ -52,6 +52,7 @@ function requireAuth(): void {
         echo json_encode(['ok' => false, 'error' => 'Unauthorized. Silakan login terlebih dahulu.']);
         exit;
     }
+    session_write_close();
 }
 
 function handleImageUploads(array $existingUrls): array {
@@ -126,6 +127,39 @@ function handleImageUploads(array $existingUrls): array {
     return array_slice($imageUrls, 0, MAX_IMAGES);
 }
 
+function callScheduleWebhook(array $config, array $payload): array {
+    $schedUrl = $config['webhook_schedules_url'] ?? '';
+    if (!filter_var($schedUrl, FILTER_VALIDATE_URL)) {
+        return ['http_code' => 500, 'error' => 'Konfigurasi webhook_schedules_url tidak valid.', 'body' => ''];
+    }
+    $ch = curl_init($schedUrl);
+    curl_setopt_array($ch, [
+        CURLOPT_POST => true,
+        CURLOPT_POSTFIELDS => json_encode($payload),
+        CURLOPT_HTTPHEADER => ['Content-Type: application/json'],
+        CURLOPT_RETURNTRANSFER => true,
+        CURLOPT_TIMEOUT => 12,
+    ]);
+    $res = curl_exec($ch);
+    $code = (int) curl_getinfo($ch, CURLINFO_HTTP_CODE);
+    $err = curl_error($ch);
+    curl_close($ch);
+    return ['http_code' => $code, 'error' => $err, 'body' => $res === false ? '' : (string) $res];
+}
+
+function syncScheduleDefaultConfig(array $config, string $model, string $customPrompt, array $imageUrls): void {
+    $numbers = array_values(array_filter(array_map('strval', (array) ($config['whatsapp_numbers'] ?? []))));
+    if (!empty($config['webhook_schedules_url'])) {
+        callScheduleWebhook($config, [
+            'action' => 'save_config',
+            'model' => $model,
+            'custom_prompt' => $customPrompt,
+            'image_urls' => $imageUrls,
+            'whatsapp_numbers' => $numbers,
+        ]);
+    }
+}
+
 $action = $_GET['action'] ?? '';
 $method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
 
@@ -170,6 +204,20 @@ if ($action === 'draft' && $method === 'GET') {
     exit;
 }
 
+if ($action === 'schedules' && ($method === 'GET' || $method === 'POST')) {
+    $raw = $method === 'POST' ? json_decode((string) file_get_contents('php://input'), true) : [];
+    $payload = is_array($raw) && !empty($raw) ? $raw : ['action' => 'list'];
+    $resp = callScheduleWebhook($config, $payload);
+    if ($resp['error'] !== '') {
+        http_response_code(502);
+        echo json_encode(['ok' => false, 'error' => $resp['error']]);
+        exit;
+    }
+    http_response_code($resp['http_code'] ?: 200);
+    echo $resp['body'] !== '' ? $resp['body'] : json_encode(['ok' => false, 'error' => 'Empty response from schedule webhook']);
+    exit;
+}
+
 if ($action === 'save_draft' && $method === 'POST') {
     $model = sanitizeModel($_POST['model'] ?? null);
     $customPrompt = isset($_POST['custom_prompt']) ? trim((string) $_POST['custom_prompt']) : '';
@@ -182,6 +230,7 @@ if ($action === 'save_draft' && $method === 'POST') {
         'image_urls' => $imageUrls,
         'updated_at' => date('c'),
     ]);
+    syncScheduleDefaultConfig($config, $model, $customPrompt, $imageUrls);
 
     echo json_encode([
         'ok' => true,
@@ -230,6 +279,8 @@ if ($action === 'media' && $method === 'GET') {
 
     if ($httpCode >= 200 && $httpCode < 300 && $bin !== false) {
         header('Content-Type: ' . $contentType);
+        header('Content-Length: ' . strlen($bin));
+        header('Cache-Control: private, max-age=300');
         echo $bin;
     } else {
         http_response_code(404);
@@ -291,6 +342,7 @@ saveJsonFile($draftPath, [
     'image_urls' => $imageUrls,
     'updated_at' => date('c'),
 ]);
+syncScheduleDefaultConfig($config, $model, $customPrompt, $imageUrls);
 
 $payload = json_encode([
     'model' => $model,

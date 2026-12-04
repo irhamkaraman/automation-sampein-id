@@ -2,6 +2,7 @@
   "webhook_trigger_url": "https://n8n.abdulrosyid.my.id/webhook/agent-video-trigger",
   "webhook_status_url": "https://n8n.abdulrosyid.my.id/webhook/agent-video-status",
   "webhook_media_url": "https://n8n.abdulrosyid.my.id/webhook/agent-video-media",
+  "webhook_schedules_url": "https://n8n.abdulrosyid.my.id/webhook/agent-video-schedules",
   "whatsapp_numbers": [
     "6282338520959"
   ]
