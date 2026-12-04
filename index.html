@@ -342,6 +342,7 @@
     }
     .tag-pill.soft { background: var(--cream-card); color: var(--choco-main); border: 1px solid var(--cream-border); }
     .tag-pill.ok { background: var(--ok-bg); color: var(--ok-text); border: 1px solid var(--ok-border); }
+    .tag-pill.err { background: #FDECEA; color: #9F2A1C; border: 1px solid #F5C2BC; }
 
     .acc-right {
       display: inline-flex;
@@ -980,8 +981,12 @@
               <div id="productEmpty" style="padding:24px;text-align:center;border-radius:12px;background:var(--cream-card);color:var(--choco-muted);font-size:0.85rem;">Belum ada gambar</div>
             </div>
             <div>
-              <div style="font-size:0.85rem;font-weight:600;margin-bottom:8px;color:var(--choco-muted);">Hasil Video (video_1.mp4)</div>
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;">
+                <span style="font-size:0.85rem;font-weight:600;color:var(--choco-muted);">Hasil Video (video_1.mp4)</span>
+                <span id="videoReviewPill" class="tag-pill soft">Review: Menunggu</span>
+              </div>
               <video id="resultVideo" controls class="hidden" style="width:100%;border-radius:12px;border:2px solid var(--cream-border);background:#000;"></video>
+              <div id="videoReviewNote" style="margin-top:8px;font-size:0.8rem;color:var(--choco-muted);display:none;"></div>
               <div id="videoEmpty" style="padding:24px;text-align:center;border-radius:12px;background:var(--cream-card);color:var(--choco-muted);font-size:0.85rem;">Belum ada video</div>
             </div>
           </div>
@@ -1001,11 +1006,15 @@
       <p class="subtitle" style="margin-bottom:20px;">Preview gabungan aset (<code>draft_sheet.jpg</code>) dan accordion prompt terstruktur per scene + caption toko.</p>
       <div class="draft-scenes-layout">
         <div class="draft-media-col">
-          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;flex-wrap:wrap;">
             <span style="font-size:0.88rem;font-weight:700;color:var(--choco-main);">Gambar Draft (draft_sheet.jpg)</span>
-            <span id="draftStatusPill" class="tag-pill soft">Menunggu</span>
+            <div style="display:flex;gap:6px;align-items:center;">
+              <span id="draftReviewPill" class="tag-pill soft">Review: Menunggu</span>
+              <span id="draftStatusPill" class="tag-pill soft">Menunggu</span>
+            </div>
           </div>
           <img id="draftImg" class="hidden" style="width:100%;border-radius:12px;border:1.5px solid var(--cream-border);display:block;" alt="Gambar Draft" />
+          <div id="draftReviewNote" style="margin-top:8px;font-size:0.8rem;color:var(--choco-muted);display:none;"></div>
           <div id="draftEmpty" style="padding:44px 18px;text-align:center;border-radius:12px;background:var(--cream-card);border:2px dashed var(--cream-border);color:var(--choco-muted);font-size:0.88rem;">
             Belum ada gambar draft
           </div>
@@ -1239,7 +1248,9 @@
       { id: 'quota', tag: 'Paralel 6B', title: 'Cek Kuota Gemini', est: '~20 dtk' },
       { id: 'plan', tag: 'Step 7', title: 'Plan & 3 Scene', est: '~15 dtk' },
       { id: 'draft', tag: 'Step 8', title: 'Gambar Draft', est: '~2-5 mnt' },
+      { id: 'review_draft', tag: 'Audit 8B', title: 'Review Draft AI', est: '~10 dtk' },
       { id: 'video', tag: 'Step 9', title: 'Video 3 Scene', est: '~5-10 mnt' },
+      { id: 'review_video', tag: 'Audit 9B', title: 'Review Video AI', est: '~15 dtk' },
       { id: 'whatsapp', tag: 'Step 10', title: 'Kirim WhatsApp', est: '~5 dtk' }
     ];
 
@@ -1612,6 +1623,28 @@
         const draftImg = document.getElementById('draftImg');
         const draftEmpty = document.getElementById('draftEmpty');
         const draftPill = document.getElementById('draftStatusPill');
+        const draftRevPill = document.getElementById('draftReviewPill');
+        const draftRevNote = document.getElementById('draftReviewNote');
+        if (draftRevPill && draftRevNote) {
+          const rd = data.review_draft;
+          if (rd && typeof rd.passed === 'boolean') {
+            const sc = rd.score != null ? (' ' + Math.round(rd.score) + '/100') : '';
+            const hc = rd.hands_count != null ? (' • ' + rd.hands_count + ' tangan') : '';
+            if (rd.passed) {
+              draftRevPill.textContent = 'Lolos Review' + sc;
+              draftRevPill.className = 'tag-pill ok';
+            } else {
+              draftRevPill.textContent = 'Ditolak Review' + sc;
+              draftRevPill.className = 'tag-pill err';
+            }
+            draftRevNote.textContent = (rd.reason || '') + hc;
+            draftRevNote.style.display = 'block';
+          } else {
+            draftRevPill.textContent = 'Review: Menunggu';
+            draftRevPill.className = 'tag-pill soft';
+            draftRevNote.style.display = 'none';
+          }
+        }
         if (data.has_draft) {
           if (!draftImg.dataset.loaded) {
             draftImg.onerror = () => {
@@ -1655,6 +1688,28 @@
         const productEmpty = document.getElementById('productEmpty');
         const resultVideo = document.getElementById('resultVideo');
         const videoEmpty = document.getElementById('videoEmpty');
+        const videoRevPill = document.getElementById('videoReviewPill');
+        const videoRevNote = document.getElementById('videoReviewNote');
+        if (videoRevPill && videoRevNote) {
+          const rv = data.review_video;
+          if (rv && typeof rv.passed === 'boolean') {
+            const sc = rv.score != null ? (' ' + Math.round(rv.score) + '/100') : '';
+            const mot = rv.motion_score != null ? (' • motion ' + rv.motion_score) : '';
+            if (rv.passed) {
+              videoRevPill.textContent = 'Lolos Review' + sc;
+              videoRevPill.className = 'tag-pill ok';
+            } else {
+              videoRevPill.textContent = 'Ditolak Review' + sc;
+              videoRevPill.className = 'tag-pill err';
+            }
+            videoRevNote.textContent = (rv.reason || '') + mot;
+            videoRevNote.style.display = 'block';
+          } else {
+            videoRevPill.textContent = 'Review: Menunggu';
+            videoRevPill.className = 'tag-pill soft';
+            videoRevNote.style.display = 'none';
+          }
+        }
 
         if (data.trending && data.trending.product_name) {
           trendingInfo.innerHTML =
