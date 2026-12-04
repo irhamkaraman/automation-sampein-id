@@ -1637,7 +1637,8 @@
               draftRevPill.textContent = 'Ditolak Review' + sc;
               draftRevPill.className = 'tag-pill err';
             }
-            draftRevNote.textContent = (rd.reason || '') + hc;
+            const rdReason = rd.reason || (Array.isArray(rd.defects) && rd.defects.length ? rd.defects.join('; ') : '') || rd.fix_instruction || '';
+            draftRevNote.textContent = (rdReason ? rdReason : '') + hc;
             draftRevNote.style.display = 'block';
           } else {
             draftRevPill.textContent = 'Review: Menunggu';
@@ -1702,7 +1703,8 @@
               videoRevPill.textContent = 'Ditolak Review' + sc;
               videoRevPill.className = 'tag-pill err';
             }
-            videoRevNote.textContent = (rv.reason || '') + mot;
+            const rvReason = rv.reason || (Array.isArray(rv.defects) && rv.defects.length ? rv.defects.join('; ') : '') || rv.fix_instruction || '';
+            videoRevNote.textContent = (rvReason ? rvReason : '') + mot;
             videoRevNote.style.display = 'block';
           } else {
             videoRevPill.textContent = 'Review: Menunggu';
