@@ -526,6 +526,16 @@
       0%, 100% { box-shadow: 0 0 0 0 rgba(78, 52, 46, 0.25); }
       50% { box-shadow: 0 0 0 6px rgba(78, 52, 46, 0.08); }
     }
+    @keyframes spin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    .spin {
+      animation: spin 0.9s linear infinite;
+      display: inline-block;
+      transform-origin: center;
+      flex-shrink: 0;
+    }
     .progress-bar-wrap {
       width: 100%;
       height: 10px;
@@ -1273,7 +1283,7 @@
     <!-- Banner eksekusi berjalan -->
     <div id="runningBanner" class="running-banner hidden">
       <div class="running-banner-left">
-        <i data-lucide="loader-2" style="width:22px;height:22px;flex-shrink:0;"></i>
+        <i data-lucide="loader-2" class="spin" style="width:22px;height:22px;"></i>
         <span id="runningBannerText">Otomasi sedang berjalan di server Nakama.</span>
       </div>
       <a id="runningBannerLink" href="?folder=" class="btn-chip is-active" style="min-height:44px;white-space:nowrap;">
@@ -1899,7 +1909,11 @@
     });
 
     /* ================= SESSION & AUTH ================= */
+    let lockUiState = null;
     function setFormLocked(locked) {
+      locked = Boolean(locked);
+      if (lockUiState === locked) return;
+      lockUiState = locked;
       isLocked = locked;
       modelSelectEl.disabled = locked;
       customPromptEl.disabled = locked;
@@ -1911,7 +1925,7 @@
       const banner = document.getElementById('runningBanner');
       if (locked) {
         banner.classList.remove('hidden');
-        submitBtn.innerHTML = '<i data-lucide="loader-2" style="width:20px;height:20px;"></i> Berjalan...';
+        submitBtn.innerHTML = '<i data-lucide="loader-2" class="spin" style="width:20px;height:20px;"></i> Berjalan...';
       } else {
         banner.classList.add('hidden');
         submitBtn.innerHTML = '<i data-lucide="play" style="width:20px;height:20px;"></i> Jalankan';
@@ -3501,7 +3515,7 @@
       e.preventDefault();
       if (isLocked) return;
       submitBtn.disabled = true;
-      submitBtn.innerHTML = '<i data-lucide="loader-2" style="width:20px;height:20px;"></i> Mengirim trigger...';
+      submitBtn.innerHTML = '<i data-lucide="loader-2" class="spin" style="width:20px;height:20px;"></i> Mengirim trigger...';
       lucide.createIcons();
       statusBox.className = 'status';
       statusBox.textContent = '';
@@ -3529,8 +3543,13 @@
         statusBox.className = 'status err';
         statusBox.textContent = 'Error: ' + err.message;
       } finally {
-        submitBtn.disabled = isLocked;
-        submitBtn.innerHTML = '<i data-lucide="play" style="width:20px;height:20px;"></i> Jalankan';
+        if (isLocked) {
+          submitBtn.disabled = true;
+          submitBtn.innerHTML = '<i data-lucide="loader-2" class="spin" style="width:20px;height:20px;"></i> Berjalan...';
+        } else {
+          submitBtn.disabled = false;
+          submitBtn.innerHTML = '<i data-lucide="play" style="width:20px;height:20px;"></i> Jalankan';
+        }
         lucide.createIcons();
       }
     });

@@ -16,6 +16,7 @@ const APP_PASSWORD = 'automation-by-irham';
 const MAX_IMAGES = 3;
 const MAX_FILE_BYTES = 5 * 1024 * 1024; // 5 MB
 const ALLOWED_MODELS = [
+    'sensenova/sensenova-6.8-flash',
     'sensenova/sensenova-6.8-flash-lite',
     'freellm/auto:default',
     'logfare/logfare/auto',
