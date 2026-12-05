@@ -609,7 +609,11 @@
       margin-bottom: 16px;
     }
     .sched-form-row input { margin: 0; }
-    .sched-list { display: grid; gap: 10px; }
+    .sched-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
+      gap: 12px;
+    }
     .sched-item {
       display: flex;
       align-items: center;
@@ -1130,81 +1134,51 @@
         <div id="wfGrid" class="wf-grid"></div>
       </section>
 
-      <!-- 3. KONTROL EKSEKUSI + JADWAL + LIVE MONITOR -->
+      <!-- 3. KONTROL EKSEKUSI + LIVE MONITOR -->
       <main class="container">
-        <div class="stack-col">
-          <section class="card">
-            <h2><i data-lucide="sliders-horizontal" style="width:24px;height:24px;"></i> Kontrol Eksekusi</h2>
-            <p class="subtitle">URL n8n &amp; daftar nomor WhatsApp dikelola aman di server.</p>
+        <section class="card">
+          <h2><i data-lucide="sliders-horizontal" style="width:24px;height:24px;"></i> Kontrol Eksekusi</h2>
+          <p class="subtitle">URL n8n &amp; daftar nomor WhatsApp dikelola aman di server.</p>
 
-            <form id="triggerForm">
-              <label for="modelSelect"><i data-lucide="cpu" style="width:18px;height:18px;"></i> Model AI OpenCode</label>
-              <select id="modelSelect">
-                <option value="sensenova/sensenova-6.8-flash">SenseNova 6.8 Flash (Hybrid Fast + Stabil - Rekomendasi)</option>
-                <option value="sensenova/sensenova-6.8-flash-lite">SenseNova 6.8 Flash-Lite (Fallback Ringan)</option>
-                <option value="freellm/auto:default">FreeLLM Auto (Super Cepat ~3 dtk)</option>
-                <option value="opencode/deepseek-v4.1-flash-free">OpenCode DeepSeek V4.1 Flash (Free)</option>
-                <option value="opencode/big-pickle">OpenCode Big Pickle (Free)</option>
-                <option value="opencode/mimo-v2.6-flash-free">OpenCode MiMo V2.6 Flash (Free)</option>
-                <option value="logfare/logfare/auto">Logfare Auto (DeepSeek/Fast Router)</option>
-                <option value="logfare/deepseek-v3.2">Logfare DeepSeek V3.2 (Perlu Opt-in /consent)</option>
-              </select>
+          <form id="triggerForm">
+            <label for="modelSelect"><i data-lucide="cpu" style="width:18px;height:18px;"></i> Model AI OpenCode</label>
+            <select id="modelSelect">
+              <option value="sensenova/sensenova-6.8-flash">SenseNova 6.8 Flash (Hybrid Fast + Stabil - Rekomendasi)</option>
+              <option value="sensenova/sensenova-6.8-flash-lite">SenseNova 6.8 Flash-Lite (Fallback Ringan)</option>
+              <option value="freellm/auto:default">FreeLLM Auto (Super Cepat ~3 dtk)</option>
+              <option value="opencode/deepseek-v4.1-flash-free">OpenCode DeepSeek V4.1 Flash (Free)</option>
+              <option value="opencode/big-pickle">OpenCode Big Pickle (Free)</option>
+              <option value="opencode/mimo-v2.6-flash-free">OpenCode MiMo V2.6 Flash (Free)</option>
+              <option value="logfare/logfare/auto">Logfare Auto (DeepSeek/Fast Router)</option>
+              <option value="logfare/deepseek-v3.2">Logfare DeepSeek V3.2 (Perlu Opt-in /consent)</option>
+            </select>
 
-              <label for="customPrompt"><i data-lucide="sparkles" style="width:18px;height:18px;"></i> Prompting Custom (Opsional)</label>
-              <textarea id="customPrompt" rows="4" placeholder="Contoh: Buat video dengan gaya sinematik hangat, fokus pada fitur kamera, dan tambahkan karakter presenter..."></textarea>
+            <label for="customPrompt"><i data-lucide="sparkles" style="width:18px;height:18px;"></i> Prompting Custom (Opsional)</label>
+            <textarea id="customPrompt" rows="4" placeholder="Contoh: Buat video dengan gaya sinematik hangat, fokus pada fitur kamera, dan tambahkan karakter presenter..."></textarea>
 
-              <label><i data-lucide="image-plus" style="width:18px;height:18px;"></i> Upload Gambar Referensi (Maks. 3)</label>
-              <div id="uploadBox" class="upload-box">
-                <i data-lucide="upload-cloud" style="width:36px;height:36px;color:var(--choco-main);"></i>
-                <p>Klik untuk pilih gambar karakter/referensi (JPG, PNG, WEBP &bull; Maks 3 file)</p>
-                <input type="file" id="imageInput" accept="image/jpeg,image/png,image/webp" multiple class="hidden" />
-              </div>
-              <div id="previewGrid" class="preview-grid hidden"></div>
+            <label><i data-lucide="image-plus" style="width:18px;height:18px;"></i> Upload Gambar Referensi (Maks. 3)</label>
+            <div id="uploadBox" class="upload-box">
+              <i data-lucide="upload-cloud" style="width:36px;height:36px;color:var(--choco-main);"></i>
+              <p>Klik untuk pilih gambar karakter/referensi (JPG, PNG, WEBP &bull; Maks 3 file)</p>
+              <input type="file" id="imageInput" accept="image/jpeg,image/png,image/webp" multiple class="hidden" />
+            </div>
+            <div id="previewGrid" class="preview-grid hidden"></div>
 
-              <div class="form-action-pair">
-                <button type="button" id="saveBtn" class="btn btn-secondary">
-                  <i data-lucide="save" style="width:20px;height:20px;"></i> Simpan Draft
-                </button>
-                <button type="submit" id="submitBtn" class="btn">
-                  <i data-lucide="play" style="width:20px;height:20px;"></i> Jalankan
-                </button>
-              </div>
-              <button type="button" id="refreshBtn" class="btn btn-secondary">
-                <i data-lucide="refresh-cw" style="width:20px;height:20px;"></i> Refresh Live Log &amp; Screenshot RDP
+            <div class="form-action-pair">
+              <button type="button" id="saveBtn" class="btn btn-secondary">
+                <i data-lucide="save" style="width:20px;height:20px;"></i> Simpan Draft
               </button>
-            </form>
-
-            <div id="statusBox" class="status"></div>
-          </section>
-
-          <section id="scheduleSection" class="card">
-            <div class="section-head">
-              <h2 style="margin:0;"><i data-lucide="calendar-clock" style="width:24px;height:24px;"></i> Penjadwalan Otomatis</h2>
-              <span id="schedNextBadge" class="badge">WIB</span>
-            </div>
-            <p class="subtitle" style="margin-bottom:16px;">Aktif otomatis di n8n (default 07:00 WIB) dan tersimpan permanen di server.</p>
-
-            <div class="sched-presets">
-              <button type="button" class="btn-chip" onclick="quickAddSchedule('07:00','Pagi')">+ 07:00 Pagi</button>
-              <button type="button" class="btn-chip" onclick="quickAddSchedule('13:00','Siang')">+ 13:00 Siang</button>
-              <button type="button" class="btn-chip" onclick="quickAddSchedule('18:00','Malam')">+ 18:00 Malam</button>
-              <button type="button" class="btn-chip" onclick="quickAddSchedule('00:00','Tengah Malam')">+ 00:00 Malam</button>
-            </div>
-
-            <div class="sched-form-row">
-              <input type="time" id="schedTimeInput" value="07:00" aria-label="Jam jadwal" />
-              <input type="text" id="schedLabelInput" placeholder="Label (mis. Siang)" maxlength="40" />
-              <button type="button" id="schedAddBtn" class="btn" style="width:auto;padding:12px 20px;">
-                <i data-lucide="plus" style="width:18px;height:18px;"></i> Tambah
+              <button type="submit" id="submitBtn" class="btn">
+                <i data-lucide="play" style="width:20px;height:20px;"></i> Jalankan
               </button>
             </div>
+            <button type="button" id="refreshBtn" class="btn btn-secondary">
+              <i data-lucide="refresh-cw" style="width:20px;height:20px;"></i> Refresh Live Log &amp; Screenshot RDP
+            </button>
+          </form>
 
-            <div id="schedList" class="sched-list">
-              <div style="color:var(--choco-muted);font-size:0.95rem;">Memuat jadwal n8n/server...</div>
-            </div>
-            <div id="schedStatusBox" class="status" style="margin-top:14px;"></div>
-          </section>
-        </div>
+          <div id="statusBox" class="status"></div>
+        </section>
 
         <section class="card">
           <div class="section-head">
@@ -1242,6 +1216,30 @@
           </div>
         </section>
       </main>
+
+      <!-- 4. PENJADWALAN OTOMATIS (Full Width Desktop/Tablet & Mobile) -->
+      <section id="scheduleSection" class="card card-bottom">
+        <div class="section-head">
+          <h2 style="margin:0;"><i data-lucide="calendar-clock" style="width:24px;height:24px;"></i> Penjadwalan Otomatis</h2>
+          <span id="schedNextBadge" class="badge">WIB</span>
+        </div>
+        <p class="subtitle" style="margin-bottom:16px;">Aktif otomatis di n8n (default 07:00 WIB) dan tersimpan permanen di server.</p>
+
+        <div id="schedPresets" class="sched-presets"></div>
+
+        <div class="sched-form-row">
+          <input type="time" id="schedTimeInput" value="07:00" aria-label="Jam jadwal" />
+          <input type="text" id="schedLabelInput" placeholder="Label (mis. Siang)" maxlength="40" />
+          <button type="button" id="schedAddBtn" class="btn" style="width:auto;padding:12px 20px;">
+            <i data-lucide="plus" style="width:18px;height:18px;"></i> Tambah
+          </button>
+        </div>
+
+        <div id="schedList" class="sched-list">
+          <div style="color:var(--choco-muted);font-size:0.95rem;">Memuat jadwal n8n/server...</div>
+        </div>
+        <div id="schedStatusBox" class="status" style="margin-top:14px;"></div>
+      </section>
 
       <!-- 4. BOTTOM CARD: CHART GRAFIK WAKTU EKSEKUSI & RATA-RATA KECEPATAN -->
       <section id="execAnalyticsSection" class="card card-bottom">
@@ -2739,9 +2737,16 @@
     };
 
     /* ================= PENJADWALAN OTOMATIS ================= */
+    const SCHED_PRESETS = [
+      { time: '07:00', label: 'Pagi', text: '+ 07:00 Pagi' },
+      { time: '13:00', label: 'Siang', text: '+ 13:00 Siang' },
+      { time: '18:00', label: 'Malam', text: '+ 18:00 Malam' },
+      { time: '00:00', label: 'Tengah Malam', text: '+ 00:00 Malam' }
+    ];
     let lastSchedulesKey = '';
     function renderSchedules(schedData) {
       const listEl = document.getElementById('schedList');
+      const presetsEl = document.getElementById('schedPresets');
       const badge = document.getElementById('schedNextBadge');
       if (!listEl || !schedData) return;
 
@@ -2755,6 +2760,20 @@
       const key = JSON.stringify({ items, last: schedData.last_triggered || {} });
       if (key === lastSchedulesKey) return;
       lastSchedulesKey = key;
+
+      if (presetsEl) {
+        const usedTimes = new Set(items.map((s) => String(s.time || '').trim()));
+        const available = SCHED_PRESETS.filter((p) => !usedTimes.has(p.time));
+        if (available.length === 0) {
+          presetsEl.innerHTML = '';
+          presetsEl.classList.add('hidden');
+        } else {
+          presetsEl.classList.remove('hidden');
+          presetsEl.innerHTML = available.map((p) =>
+            '<button type="button" class="btn-chip" onclick="quickAddSchedule(\'' + p.time + '\',\'' + escHtml(p.label) + '\')">' + escHtml(p.text) + '</button>'
+          ).join('');
+        }
+      }
 
       if (items.length === 0) {
         listEl.innerHTML = '<div style="color:var(--choco-muted);font-size:0.95rem;">Belum ada jadwal aktif. Tambahkan jam di atas.</div>';
