@@ -1031,6 +1031,183 @@
 
     .hidden { display: none !important; }
 
+    /* LIST ROUTE ('/?view=list') TABEL, FILTER & PAGINATION */
+    .list-controls-grid {
+      display: grid;
+      grid-template-columns: minmax(220px, 1.5fr) repeat(4, minmax(140px, 1fr));
+      gap: 12px;
+      margin-bottom: 14px;
+      align-items: end;
+    }
+    .list-field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+    .list-field label { margin: 0; font-size: 0.86rem; color: var(--choco-muted); }
+    .list-field input, .list-field select { margin: 0; padding: 11px 14px; min-height: 48px; }
+    .list-custom-dates {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: end;
+      padding: 14px 16px;
+      margin-bottom: 16px;
+      border-radius: 16px;
+      background: var(--cream-soft);
+      border: 1.5px solid var(--cream-border);
+    }
+    .list-summary-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 14px;
+      font-size: 0.94rem;
+      color: var(--choco-muted);
+      font-weight: 700;
+    }
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      border-radius: 18px;
+      border: 1.5px solid var(--cream-border);
+      background: var(--cream-card);
+    }
+    table.prod-table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      font-size: 0.95rem;
+    }
+    table.prod-table thead th {
+      background: var(--cream-soft);
+      color: var(--choco-dark);
+      font-weight: 800;
+      font-size: 0.86rem;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      padding: 14px 14px;
+      border-bottom: 2px solid var(--cream-border);
+      white-space: nowrap;
+    }
+    table.prod-table tbody tr {
+      border-bottom: 1px solid var(--cream-border);
+      transition: background 0.14s;
+    }
+    table.prod-table tbody tr:last-child { border-bottom: none; }
+    table.prod-table tbody tr:hover { background: #FAF4EB; }
+    table.prod-table td {
+      padding: 14px;
+      vertical-align: middle;
+    }
+    .tbl-prod-cell {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 220px;
+    }
+    .tbl-thumb {
+      width: 54px;
+      height: 54px;
+      border-radius: 12px;
+      object-fit: cover;
+      border: 1.5px solid var(--cream-border);
+      background: var(--cream-soft);
+      flex-shrink: 0;
+    }
+    .tbl-thumb-empty {
+      width: 54px;
+      height: 54px;
+      border-radius: 12px;
+      border: 1.5px solid var(--cream-border);
+      background: var(--cream-soft);
+      display: grid;
+      place-items: center;
+      color: var(--choco-muted);
+      flex-shrink: 0;
+    }
+    .pagination-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 18px;
+      padding-top: 14px;
+      border-top: 1.5px solid var(--cream-border);
+    }
+    .pagination-btns {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .page-btn {
+      min-width: 44px;
+      min-height: 44px;
+      padding: 8px 14px;
+      border-radius: 12px;
+      border: 1.5px solid var(--cream-border);
+      background: var(--cream-soft);
+      color: var(--choco-dark);
+      font-weight: 700;
+      font-size: 0.92rem;
+      cursor: pointer;
+    }
+    .page-btn:hover:not(:disabled) { background: #E8DCCB; border-color: var(--choco-muted); }
+    .page-btn.is-active { background: var(--choco-main); color: #FFFDF9; border-color: var(--choco-main); }
+    .page-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .top-list-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 18px;
+      padding-top: 14px;
+      border-top: 1.5px dashed var(--cream-border);
+    }
+
+    @media (max-width: 1020px) {
+      .list-controls-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (min-width: 761px) {
+      td[data-label="Kategori & Toko"] > div,
+      td[data-label="Durasi Proses"] > div { text-align: left !important; }
+    }
+    @media (max-width: 760px) {
+      .table-wrap { border: none; background: transparent; overflow: visible; }
+      table.prod-table, table.prod-table tbody, table.prod-table tr, table.prod-table td { display: block; width: 100%; }
+      table.prod-table thead { display: none; }
+      table.prod-table tbody { display: grid; gap: 14px; }
+      table.prod-table tbody tr {
+        background: var(--cream-soft);
+        border: 1.5px solid var(--cream-border);
+        border-radius: 18px;
+        padding: 14px;
+      }
+      table.prod-table td {
+        padding: 7px 0;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        border-bottom: 1px dashed rgba(78, 52, 46, 0.12);
+      }
+      table.prod-table td:last-child { border-bottom: none; padding-top: 12px; }
+      table.prod-table td[data-label]::before {
+        content: attr(data-label);
+        font-size: 0.82rem;
+        font-weight: 700;
+        color: var(--choco-muted);
+        flex-shrink: 0;
+      }
+      table.prod-table td.td-prod-main { display: block; padding-top: 2px; }
+      table.prod-table td.td-prod-main::before { display: none; }
+      table.prod-table td.td-action::before { display: none; }
+      table.prod-table td.td-action a { width: 100%; justify-content: center; }
+      .tbl-status-pills { justify-content: flex-end !important; }
+    }
+
     @media (max-width: 860px) {
       .detail-hero-grid { grid-template-columns: 1fr; }
       .draft-scenes-layout { grid-template-columns: 1fr; }
@@ -1049,6 +1226,7 @@
       .seg-btn { font-size: 0.9rem; padding: 10px 8px; }
       .live-latest-strip { flex-direction: column; align-items: stretch; }
       #liveLatestLink { width: 100%; justify-content: center; }
+      .list-controls-grid { grid-template-columns: 1fr; }
     }
   </style>
 </head>
@@ -1120,6 +1298,12 @@
         </div>
         <div id="finalVideosGrid" class="products-grid">
           <div style="color:var(--choco-muted);font-size:0.98rem;">Memuat daftar produk...</div>
+        </div>
+        <div class="top-list-footer">
+          <span id="finalLimitNote" style="font-size:0.9rem;color:var(--choco-muted);font-weight:600;">Menampilkan maksimal 6 produk terbaru.</span>
+          <a id="viewAllListBtn" href="?view=list" onclick="navigateToList(event)" class="btn-chip" style="min-height:42px;padding:7px 14px;font-size:0.9rem;">
+            <i data-lucide="list" style="width:16px;height:16px;"></i> Lihat List Produk &rarr;
+          </a>
         </div>
       </section>
 
@@ -1396,6 +1580,114 @@
         <div id="detailFilesGrid" class="files-grid"></div>
       </section>
     </div>
+
+    <!-- ROUTE '/?view=list' : TABEL KUMPULAN PRODUK, SEARCH, FILTER, PERIODE & PAGINATION -->
+    <div id="listView" class="hidden">
+      <div class="detail-topbar">
+        <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+          <button type="button" id="listBackHomeBtn" class="btn-chip" style="min-height:48px;">
+            <i data-lucide="arrow-left" style="width:18px;height:18px;"></i> Kembali ke Dashboard
+          </button>
+          <div>
+            <div style="font-size:0.86rem;font-weight:700;color:var(--choco-muted);">Katalog &amp; Riwayat Eksekusi</div>
+            <div style="font-size:1.12rem;font-weight:800;color:var(--choco-dark);">Daftar Lengkap Produk &amp; Video</div>
+          </div>
+        </div>
+        <span id="listTotalBadge" class="badge">0 Produk</span>
+      </div>
+
+      <section class="card">
+        <div class="list-controls-grid">
+          <div class="list-field">
+            <label for="listSearchInput"><i data-lucide="search" style="width:15px;height:15px;"></i> Cari Produk / Toko / Folder</label>
+            <input type="search" id="listSearchInput" placeholder="Ketik nama produk, toko, kategori, atau folder..." />
+          </div>
+          <div class="list-field">
+            <label for="listStatusFilter">Status</label>
+            <select id="listStatusFilter">
+              <option value="all">Semua Status</option>
+              <option value="video">Video Selesai</option>
+              <option value="draft">Draft / Terhenti</option>
+              <option value="running">Berjalan Live</option>
+            </select>
+          </div>
+          <div class="list-field">
+            <label for="listCategoryFilter">Kategori</label>
+            <select id="listCategoryFilter">
+              <option value="all">Semua Kategori</option>
+            </select>
+          </div>
+          <div class="list-field">
+            <label for="listPeriodFilter">Periode</label>
+            <select id="listPeriodFilter">
+              <option value="all">Semua Periode</option>
+              <option value="today">Hari Ini</option>
+              <option value="7d">7 Hari Terakhir</option>
+              <option value="30d">30 Hari Terakhir</option>
+              <option value="month">Bulan Ini</option>
+              <option value="custom">Pilih Tanggal Kustom</option>
+            </select>
+          </div>
+          <div class="list-field">
+            <label for="listSortSelect">Urutkan</label>
+            <select id="listSortSelect">
+              <option value="newest">Terbaru &rarr; Lama</option>
+              <option value="oldest">Terlama &rarr; Baru</option>
+              <option value="fastest">Eksekusi Tercepat</option>
+              <option value="name">Nama Produk (A-Z)</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="listCustomDatesRow" class="list-custom-dates hidden">
+          <div class="list-field" style="flex:1 1 180px;">
+            <label for="listDateFrom">Dari Tanggal</label>
+            <input type="date" id="listDateFrom" />
+          </div>
+          <div class="list-field" style="flex:1 1 180px;">
+            <label for="listDateTo">Sampai Tanggal</label>
+            <input type="date" id="listDateTo" />
+          </div>
+        </div>
+
+        <div class="list-summary-bar">
+          <span id="listRangeInfo">Menampilkan 0 produk</span>
+          <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+            <label for="listPageSizeSelect" style="margin:0;font-size:0.88rem;color:var(--choco-muted);">Per halaman:</label>
+            <select id="listPageSizeSelect" style="width:auto;min-height:42px;margin:0;padding:6px 12px;font-size:0.9rem;">
+              <option value="6">6 baris</option>
+              <option value="10" selected>10 baris</option>
+              <option value="20">20 baris</option>
+              <option value="50">50 baris</option>
+            </select>
+            <button type="button" id="listResetBtn" class="btn-chip hidden" style="min-height:42px;">Reset Filter</button>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table class="prod-table" aria-label="Tabel daftar lengkap produk">
+            <thead>
+              <tr>
+                <th>Produk</th>
+                <th>Kategori &amp; Toko</th>
+                <th>Waktu Run</th>
+                <th>Status &amp; QA</th>
+                <th>Durasi Proses</th>
+                <th style="text-align:right;">Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="listTableBody">
+              <tr><td colspan="6" style="text-align:center;padding:28px;color:var(--choco-muted);">Memuat data produk...</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div id="listPaginationBar" class="pagination-bar">
+          <span id="listPageInfo" style="font-size:0.92rem;font-weight:700;color:var(--choco-muted);">Halaman 1 / 1</span>
+          <div id="listPaginationBtns" class="pagination-btns"></div>
+        </div>
+      </section>
+    </div>
   </div>
 
   <!-- Modal Preview File -->
@@ -1415,6 +1707,7 @@
     const loginView = document.getElementById('loginView');
     const appView = document.getElementById('appView');
     const homeView = document.getElementById('homeView');
+    const listView = document.getElementById('listView');
     const detailView = document.getElementById('detailView');
     const loginForm = document.getElementById('loginForm');
     const loginStatus = document.getElementById('loginStatus');
@@ -1444,8 +1737,22 @@
     let currentFilter = 'final';
     let currentExecGranularity = 'daily';
     let currentDetailFolder = null;
+    let currentRoute = 'home';
+    let lastNonDetailRoute = 'home';
     let savedHomeScrollY = 0;
     let detailFetchNonce = 0;
+
+    const listState = {
+      search: '',
+      status: 'all',
+      category: 'all',
+      period: 'all',
+      dateFrom: '',
+      dateTo: '',
+      sort: 'newest',
+      pageSize: 10,
+      page: 1
+    };
 
     function escHtml(s) {
       return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -1496,22 +1803,46 @@
       return fld || null;
     }
 
-    /* ================= ROUTING ('/' vs '/?folder=...') ================= */
+    function getRouteModeFromUrl() {
+      const sp = new URLSearchParams(window.location.search);
+      if ((sp.get('folder') || '').trim()) return 'detail';
+      if ((sp.get('view') || '').trim() === 'list') return 'list';
+      return 'home';
+    }
+
+    /* ================= ROUTING ('/', '/?view=list', '/?folder=...') ================= */
     window.navigateToFolder = function (folder, ev) {
       if (ev) {
         if (ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey || ev.button === 1) return;
         ev.preventDefault();
       }
       if (!folder) return;
-      if (!currentDetailFolder) {
+      if (currentRoute === 'home') {
         savedHomeScrollY = window.scrollY || 0;
+        lastNonDetailRoute = 'home';
+      } else if (currentRoute === 'list') {
+        lastNonDetailRoute = 'list';
       }
       window.history.pushState({ folder }, '', folderHref(folder));
       applyRoute(false);
     };
 
+    window.navigateToList = function (ev) {
+      if (ev) {
+        if (ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey || ev.button === 1) return;
+        ev.preventDefault();
+      }
+      if (currentRoute === 'home') {
+        savedHomeScrollY = window.scrollY || 0;
+      }
+      lastNonDetailRoute = 'list';
+      window.history.pushState({ view: 'list' }, '', '?view=list');
+      applyRoute(false);
+    };
+
     window.navigateHome = function (ev) {
       if (ev) ev.preventDefault();
+      lastNonDetailRoute = 'home';
       window.history.pushState({}, '', window.location.pathname || './');
       applyRoute(true);
     };
@@ -1521,16 +1852,29 @@
     });
 
     function applyRoute(restoreScroll) {
+      const mode = getRouteModeFromUrl();
       const target = getFolderFromUrl();
-      currentDetailFolder = target;
-      if (target) {
-        homeView.classList.add('hidden');
-        detailView.classList.remove('hidden');
+      currentRoute = mode;
+      currentDetailFolder = mode === 'detail' ? target : null;
+
+      homeView.classList.toggle('hidden', mode !== 'home');
+      listView.classList.toggle('hidden', mode !== 'list');
+      detailView.classList.toggle('hidden', mode !== 'detail');
+
+      const backBtn = document.getElementById('backHomeBtn');
+      if (backBtn) {
+        backBtn.innerHTML = lastNonDetailRoute === 'list'
+          ? '<i data-lucide="arrow-left" style="width:18px;height:18px;"></i> Kembali ke List Produk'
+          : '<i data-lucide="arrow-left" style="width:18px;height:18px;"></i> Kembali ke Dashboard';
+      }
+
+      if (mode === 'detail' && target) {
         window.scrollTo({ top: 0, behavior: 'instant' });
         loadDetailFolder(target);
+      } else if (mode === 'list') {
+        window.scrollTo({ top: 0, behavior: 'instant' });
+        if (lastStatusPayload) renderListPage(lastStatusPayload, true);
       } else {
-        detailView.classList.add('hidden');
-        homeView.classList.remove('hidden');
         if (restoreScroll) {
           requestAnimationFrame(() => window.scrollTo(0, savedHomeScrollY || 0));
         }
@@ -1538,7 +1882,14 @@
       lucide.createIcons();
     }
 
-    document.getElementById('backHomeBtn').addEventListener('click', (e) => window.navigateHome(e));
+    document.getElementById('backHomeBtn').addEventListener('click', (e) => {
+      if (lastNonDetailRoute === 'list') {
+        window.navigateToList(e);
+      } else {
+        window.navigateHome(e);
+      }
+    });
+    document.getElementById('listBackHomeBtn').addEventListener('click', (e) => window.navigateHome(e));
     document.getElementById('detailRefreshBtn').addEventListener('click', () => {
       if (currentDetailFolder) loadDetailFolder(currentDetailFolder, true);
     });
@@ -1760,14 +2111,28 @@
       const activeBase = data.latest_dir ? String(data.latest_dir).split('/').pop() : '';
       const isRunning = data.status === 'running';
 
-      const sourceList = currentFilter === 'all'
-        ? folders
+      const filteredList = currentFilter === 'all'
+        ? folders.slice()
         : folders.filter((f) => f.has_video || (isRunning && f.folder === activeBase));
+
+      // Sort terbaru -> terlama dan batasi maksimal 6 produk di halaman utama
+      filteredList.sort((a, b) => String(b.started_at || b.folder || '').localeCompare(String(a.started_at || a.folder || '')));
+      const sourceList = filteredList.slice(0, 6);
 
       const finalCount = folders.filter((f) => f.has_video).length;
       document.getElementById('filterFinalBtn').textContent = 'Video Selesai (' + finalCount + ')';
       document.getElementById('filterAllBtn').textContent = 'Semua Run (' + folders.length + ')';
-      if (badge) badge.textContent = sourceList.length + ' Produk';
+      if (badge) {
+        badge.textContent = filteredList.length > 6
+          ? ('6 dari ' + filteredList.length + ' Produk')
+          : (filteredList.length + ' Produk');
+      }
+      const limitNote = document.getElementById('finalLimitNote');
+      if (limitNote) {
+        limitNote.textContent = filteredList.length > 6
+          ? ('Menampilkan 6 terbaru dari ' + filteredList.length + ' produk.')
+          : ('Menampilkan ' + sourceList.length + ' produk terbaru (maks. 6 di dashboard).');
+      }
 
       const key = JSON.stringify({
         mode: currentFilter,
@@ -1839,6 +2204,264 @@
       }).join('');
       lucide.createIcons();
     }
+
+    /* ================= LIST ROUTE ('/?view=list') ================= */
+    let lastListRenderKey = '';
+
+    function getRunDateKey(fld) {
+      const sa = String((fld && fld.started_at) || '').trim();
+      if (/^\d{4}-\d{2}-\d{2}/.test(sa)) return sa.slice(0, 10);
+      const fn = String((fld && fld.folder) || '').trim();
+      if (/^\d{4}-\d{2}-\d{2}/.test(fn)) return fn.slice(0, 10);
+      return '';
+    }
+
+    function getWibTodayKey() {
+      try {
+        return new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Jakarta' }).format(new Date());
+      } catch (_) {
+        const d = new Date();
+        return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+      }
+    }
+
+    function shiftDateKey(baseKey, deltaDays) {
+      const [y, m, d] = baseKey.split('-').map(Number);
+      const dt = new Date(Date.UTC(y, m - 1, d + deltaDays));
+      return dt.getUTCFullYear() + '-' + String(dt.getUTCMonth() + 1).padStart(2, '0') + '-' + String(dt.getUTCDate()).padStart(2, '0');
+    }
+
+    function renderListPage(data, force) {
+      const tbody = document.getElementById('listTableBody');
+      const totalBadge = document.getElementById('listTotalBadge');
+      const rangeInfo = document.getElementById('listRangeInfo');
+      const pageInfo = document.getElementById('listPageInfo');
+      const pageBtns = document.getElementById('listPaginationBtns');
+      const catSelect = document.getElementById('listCategoryFilter');
+      const customDatesRow = document.getElementById('listCustomDatesRow');
+      const resetBtn = document.getElementById('listResetBtn');
+      if (!tbody) return;
+
+      const folders = Array.isArray(data && data.folders) ? data.folders : [];
+      const activeBase = data && data.latest_dir ? String(data.latest_dir).split('/').pop() : '';
+      const isRunning = data && data.status === 'running';
+
+      // Populate category dropdown dynamically
+      if (catSelect) {
+        const cats = Array.from(new Set(folders.map((f) => String(f.category || '').trim()).filter(Boolean))).sort();
+        const sig = cats.join('|');
+        if (catSelect.dataset.sig !== sig) {
+          catSelect.dataset.sig = sig;
+          const prevVal = listState.category;
+          catSelect.innerHTML = '<option value="all">Semua Kategori</option>' +
+            cats.map((c) => '<option value="' + escHtml(c) + '">' + escHtml(c) + '</option>').join('');
+          catSelect.value = cats.includes(prevVal) ? prevVal : 'all';
+          listState.category = catSelect.value;
+        }
+      }
+
+      if (customDatesRow) {
+        customDatesRow.classList.toggle('hidden', listState.period !== 'custom');
+      }
+
+      const key = JSON.stringify({ listState, isRunning, activeBase, folders: folders.map((f) => [f.folder, f.product_name, f.has_video, f.exec_duration_sec, f.review_video]) });
+      if (!force && key === lastListRenderKey) return;
+      lastListRenderKey = key;
+
+      const q = listState.search.trim().toLowerCase();
+      const todayKey = getWibTodayKey();
+      const cutoff7 = shiftDateKey(todayKey, -6);
+      const cutoff30 = shiftDateKey(todayKey, -29);
+      const monthPrefix = todayKey.slice(0, 7);
+
+      let filtered = folders.filter((fld) => {
+        const runningThis = isRunning && fld.folder === activeBase;
+        if (listState.status === 'video' && !fld.has_video) return false;
+        if (listState.status === 'draft' && (fld.has_video || runningThis)) return false;
+        if (listState.status === 'running' && !runningThis) return false;
+        if (listState.category !== 'all' && String(fld.category || '') !== listState.category) return false;
+
+        const dk = getRunDateKey(fld);
+        if (listState.period === 'today' && dk !== todayKey) return false;
+        if (listState.period === '7d' && (!dk || dk < cutoff7)) return false;
+        if (listState.period === '30d' && (!dk || dk < cutoff30)) return false;
+        if (listState.period === 'month' && (!dk || !dk.startsWith(monthPrefix))) return false;
+        if (listState.period === 'custom') {
+          if (listState.dateFrom && (!dk || dk < listState.dateFrom)) return false;
+          if (listState.dateTo && (!dk || dk > listState.dateTo)) return false;
+        }
+
+        if (q) {
+          const hay = [fld.product_name, fld.shop, fld.seller_origin, fld.category, fld.folder].join(' ').toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      filtered.sort((a, b) => {
+        if (listState.sort === 'oldest') {
+          return String(a.started_at || a.folder || '').localeCompare(String(b.started_at || b.folder || ''));
+        }
+        if (listState.sort === 'fastest') {
+          const da = a.exec_duration_sec || 9e9;
+          const db = b.exec_duration_sec || 9e9;
+          return da !== db ? da - db : String(b.started_at || b.folder || '').localeCompare(String(a.started_at || a.folder || ''));
+        }
+        if (listState.sort === 'name') {
+          return String(a.product_name || a.folder || '').localeCompare(String(b.product_name || b.folder || ''));
+        }
+        return String(b.started_at || b.folder || '').localeCompare(String(a.started_at || a.folder || ''));
+      });
+
+      const isFiltered = q !== '' || listState.status !== 'all' || listState.category !== 'all' || listState.period !== 'all' || listState.sort !== 'newest';
+      if (resetBtn) resetBtn.classList.toggle('hidden', !isFiltered);
+
+      const total = filtered.length;
+      const pageSize = Math.max(1, Number(listState.pageSize) || 10);
+      const totalPages = Math.max(1, Math.ceil(total / pageSize));
+      if (listState.page > totalPages) listState.page = totalPages;
+      if (listState.page < 1) listState.page = 1;
+
+      const startIdx = (listState.page - 1) * pageSize;
+      const pageItems = filtered.slice(startIdx, startIdx + pageSize);
+
+      if (totalBadge) totalBadge.textContent = total + ' Produk';
+      if (rangeInfo) {
+        rangeInfo.textContent = total === 0
+          ? 'Tidak ada produk yang cocok dengan filter.'
+          : ('Menampilkan ' + (startIdx + 1) + '–' + (startIdx + pageItems.length) + ' dari ' + total + ' produk');
+      }
+      if (pageInfo) pageInfo.textContent = 'Halaman ' + listState.page + ' / ' + totalPages;
+
+      if (pageItems.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;padding:34px 16px;color:var(--choco-muted);font-size:0.98rem;">Tidak ditemukan produk untuk pencarian/filter saat ini.</td></tr>';
+      } else {
+        tbody.innerHTML = pageItems.map((fld) => {
+          const runningThis = isRunning && fld.folder === activeBase;
+          let stBadge = '<span class="tag-pill soft">Arsip</span>';
+          if (runningThis && !fld.has_video) stBadge = '<span class="tag-pill warn">Live Berjalan</span>';
+          else if (fld.has_video) stBadge = '<span class="tag-pill ok">Video Siap</span>';
+          else if (fld.has_draft) stBadge = '<span class="tag-pill soft">Draft / Terhenti</span>';
+
+          let qaBadge = '';
+          const rv = fld.review_video;
+          if (rv && typeof rv.passed === 'boolean') {
+            const sc = rv.score != null ? (' ' + Math.round(rv.score) + '/100') : '';
+            qaBadge = '<span class="tag-pill ' + (rv.passed ? 'ok' : 'err') + '">' + (rv.passed ? 'QA' : 'Ditolak') + sc + '</span>';
+          }
+
+          const imgUrl = fld.image_path ? mediaUrl(fld.image_path) : '';
+          const thumbEl = imgUrl
+            ? '<img class="tbl-thumb" loading="lazy" src="' + imgUrl + '" alt="' + escHtml(fld.product_name) + '" onerror="this.style.display=\'none\';" />'
+            : '<div class="tbl-thumb-empty"><i data-lucide="package" style="width:20px;height:20px;"></i></div>';
+
+          const durTxt = fld.exec_duration_sec ? formatExecDuration(fld.exec_duration_sec) : (runningThis ? 'Berjalan...' : '-');
+          const vidMeta = [
+            fld.video_duration_sec ? (Number(fld.video_duration_sec).toFixed(1) + ' dtk') : '',
+            fld.scene_count ? (fld.scene_count + ' Scene') : ''
+          ].filter(Boolean).join(' • ');
+
+          return '<tr>' +
+            '<td class="td-prod-main">' +
+              '<div class="tbl-prod-cell">' +
+                thumbEl +
+                '<div style="min-width:0;">' +
+                  '<div style="font-weight:800;font-size:0.98rem;color:var(--choco-dark);line-height:1.35;">' + escHtml(fld.product_name || fld.folder) + '</div>' +
+                  '<div style="font-size:0.8rem;color:var(--choco-muted);margin-top:2px;">' + escHtml(fld.folder) + '</div>' +
+                '</div>' +
+              '</div>' +
+            '</td>' +
+            '<td data-label="Kategori & Toko">' +
+              '<div style="text-align:right;min-width:0;">' +
+                '<div style="font-weight:700;font-size:0.9rem;">' + escHtml(fld.category || '-') + '</div>' +
+                '<div style="font-size:0.82rem;color:var(--choco-muted);">' + escHtml(fld.shop || '-') + (fld.seller_origin ? ' (' + escHtml(fld.seller_origin) + ')' : '') + '</div>' +
+              '</div>' +
+            '</td>' +
+            '<td data-label="Waktu Run" style="white-space:nowrap;font-weight:600;font-size:0.9rem;">' + escHtml(formatRunDate(fld.folder, fld.started_at)) + '</td>' +
+            '<td data-label="Status & QA"><div class="tbl-status-pills" style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-start;">' + stBadge + qaBadge + '</div></td>' +
+            '<td data-label="Durasi Proses">' +
+              '<div style="text-align:right;min-width:0;">' +
+                '<div style="font-weight:800;font-variant-numeric:tabular-nums;">' + escHtml(durTxt) + '</div>' +
+                (vidMeta ? '<div style="font-size:0.82rem;color:var(--choco-muted);">' + escHtml(vidMeta) + '</div>' : '') +
+              '</div>' +
+            '</td>' +
+            '<td class="td-action" style="text-align:right;">' +
+              '<a class="btn-chip" href="' + folderHref(fld.folder) + '" onclick="navigateToFolder(\'' + escHtml(fld.folder) + '\', event)" style="min-height:44px;white-space:nowrap;">Detail &rarr;</a>' +
+            '</td>' +
+          '</tr>';
+        }).join('');
+      }
+
+      if (pageBtns) {
+        const btns = [];
+        btns.push('<button type="button" class="page-btn" ' + (listState.page <= 1 ? 'disabled' : '') + ' onclick="setListPage(' + (listState.page - 1) + ')">&lsaquo; Sebelumnya</button>');
+        const startPage = Math.max(1, listState.page - 2);
+        const endPage = Math.min(totalPages, listState.page + 2);
+        if (startPage > 1) {
+          btns.push('<button type="button" class="page-btn" onclick="setListPage(1)">1</button>');
+          if (startPage > 2) btns.push('<span style="padding:0 4px;color:var(--choco-muted);">...</span>');
+        }
+        for (let p = startPage; p <= endPage; p++) {
+          btns.push('<button type="button" class="page-btn' + (p === listState.page ? ' is-active' : '') + '" onclick="setListPage(' + p + ')">' + p + '</button>');
+        }
+        if (endPage < totalPages) {
+          if (endPage < totalPages - 1) btns.push('<span style="padding:0 4px;color:var(--choco-muted);">...</span>');
+          btns.push('<button type="button" class="page-btn" onclick="setListPage(' + totalPages + ')">' + totalPages + '</button>');
+        }
+        btns.push('<button type="button" class="page-btn" ' + (listState.page >= totalPages ? 'disabled' : '') + ' onclick="setListPage(' + (listState.page + 1) + ')">Berikutnya &rsaquo;</button>');
+        pageBtns.innerHTML = btns.join('');
+      }
+      lucide.createIcons();
+    }
+
+    window.setListPage = function (p) {
+      listState.page = Number(p) || 1;
+      if (lastStatusPayload) renderListPage(lastStatusPayload, true);
+    };
+
+    function bindListControls() {
+      const map = [
+        ['listSearchInput', 'input', (v) => { listState.search = v; }],
+        ['listStatusFilter', 'change', (v) => { listState.status = v; }],
+        ['listCategoryFilter', 'change', (v) => { listState.category = v; }],
+        ['listPeriodFilter', 'change', (v) => { listState.period = v; }],
+        ['listDateFrom', 'change', (v) => { listState.dateFrom = v; }],
+        ['listDateTo', 'change', (v) => { listState.dateTo = v; }],
+        ['listSortSelect', 'change', (v) => { listState.sort = v; }],
+        ['listPageSizeSelect', 'change', (v) => { listState.pageSize = Number(v) || 10; }]
+      ];
+      map.forEach(([id, evt, setter]) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.addEventListener(evt, (e) => {
+          setter(e.target.value);
+          listState.page = 1;
+          if (lastStatusPayload) renderListPage(lastStatusPayload, true);
+        });
+      });
+      const resetBtn = document.getElementById('listResetBtn');
+      if (resetBtn) {
+        resetBtn.addEventListener('click', () => {
+          listState.search = '';
+          listState.status = 'all';
+          listState.category = 'all';
+          listState.period = 'all';
+          listState.dateFrom = '';
+          listState.dateTo = '';
+          listState.sort = 'newest';
+          listState.page = 1;
+          document.getElementById('listSearchInput').value = '';
+          document.getElementById('listStatusFilter').value = 'all';
+          document.getElementById('listCategoryFilter').value = 'all';
+          document.getElementById('listPeriodFilter').value = 'all';
+          document.getElementById('listDateFrom').value = '';
+          document.getElementById('listDateTo').value = '';
+          document.getElementById('listSortSelect').value = 'newest';
+          if (lastStatusPayload) renderListPage(lastStatusPayload, true);
+        });
+      }
+    }
+    bindListControls();
 
     /* ================= HOME BOTTOM EXECUTION ANALYTICS CHART ================= */
     let lastExecChartKey = '';
@@ -2051,6 +2674,7 @@
         renderWorkflowMap(data.workflow_steps, data.plan);
         renderProductCards(data);
         renderExecutionAnalytics(data.execution_stats);
+        if (currentRoute === 'list') renderListPage(data, false);
         if (data.schedules) renderSchedules(data.schedules);
 
         const usageBadge = document.getElementById('usageBadge');
