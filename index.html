@@ -3,156 +3,171 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Agent Generate Video AI — Sampein.id</title>
+  <title>Agent Generate Video AI - Panel Kontrol</title>
   <script src="assets/lucide.min.js"></script>
   <style>
     :root {
-      --cream-bg: #FAF6F0;
+      --cream-bg: #F6F1EA;
       --cream-card: #FFFDF9;
-      --cream-soft: #F3ECE1;
-      --cream-border: #DFD1BE;
-      --choco-dark: #2C1A12;
+      --cream-soft: #F2EBE0;
+      --cream-border: #DDD0BE;
+      --choco-dark: #23140E;
       --choco-main: #4E342E;
-      --choco-muted: #795548;
-      --choco-accent: #6D4C41;
-      --choco-hover: #3E2723;
-      --ok-bg: #E8F5E9;
-      --ok-text: #1B5E20;
-      --ok-border: #A5D6A7;
+      --choco-hover: #3B2520;
+      --choco-muted: #6C5348;
+      --accent-warm: #B86B2B;
+      --ok-bg: #EAF6ED;
+      --ok-border: #8CC89B;
+      --ok-text: #165B2D;
       --err-bg: #FDECEA;
-      --err-text: #B71C1C;
-      --err-border: #F5C6CB;
+      --err-border: #E5A9A2;
+      --err-text: #8F2217;
+      --warn-bg: #FFF6E5;
+      --warn-border: #E7C27D;
+      --warn-text: #7A4B08;
+      --radius-card: 22px;
+      --radius-item: 16px;
+      --shadow-card: 0 10px 28px rgba(44, 26, 18, 0.06);
     }
 
-    * { box-sizing: border-box; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
-
-    html, body {
-      max-width: 100%;
+    *, *::before, *::after { box-sizing: border-box; }
+    html { font-size: 16px; -webkit-text-size-adjust: 100%; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--cream-bg);
+      color: var(--choco-dark);
+      min-height: 100vh;
+      line-height: 1.55;
+      font-size: 1rem;
       overflow-x: hidden;
     }
 
-    body {
-      margin: 0;
-      min-height: 100vh;
-      background: var(--cream-bg);
-      color: var(--choco-dark);
-      padding: 36px 24px;
-      line-height: 1.65;
-      font-size: 18px;
-    }
+    a { color: inherit; }
+    button, input, select, textarea { font: inherit; }
 
-    .app-shell {
-      width: 100%;
-      max-width: 1280px;
-      margin: 0 auto;
-    }
-
-    @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
-    .spin { animation: spin 1s linear infinite; }
-    .running-banner {
-      max-width: 1280px;
-      margin: 0 auto 24px;
-      padding: 16px 22px;
-      border-radius: 16px;
-      background: var(--ok-bg);
-      border: 2px solid var(--ok-border);
-      color: var(--ok-text);
-      display: flex;
-      align-items: center;
-      gap: 14px;
-      font-weight: 600;
-      font-size: 1rem;
-    }
-    .hidden { display: none !important; }
-
-    /* Login Gate */
+    /* Login */
     .login-wrap {
-      min-height: calc(100vh - 72px);
+      min-height: 100vh;
       display: grid;
       place-items: center;
+      padding: 20px;
     }
     .login-card {
       width: 100%;
-      max-width: 480px;
+      max-width: 440px;
       background: var(--cream-card);
       border: 2px solid var(--cream-border);
       border-radius: 24px;
-      padding: 44px 36px;
-      box-shadow: 0 20px 50px rgba(62, 39, 35, 0.08);
+      padding: 36px 28px;
+      box-shadow: 0 18px 44px rgba(44, 26, 18, 0.1);
     }
-    .brand-icon {
-      width: 64px;
-      height: 64px;
-      border-radius: 18px;
-      background: var(--cream-soft);
-      border: 2px solid var(--cream-border);
-      display: grid;
-      place-items: center;
-      color: var(--choco-main);
-      margin-bottom: 24px;
-    }
-
-    /* Dashboard Layout */
-    .topbar {
-      max-width: 1280px;
-      margin: 0 auto 28px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 16px;
-      flex-wrap: wrap;
-    }
-    .topbar-title {
+    .login-brand {
       display: flex;
       align-items: center;
       gap: 14px;
+      margin-bottom: 10px;
+    }
+    .brand-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 14px;
+      background: var(--choco-main);
+      color: #FFFDF9;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    /* App Layout */
+    .app-shell {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 26px 22px 56px;
+    }
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin-bottom: 24px;
+    }
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      min-width: 0;
     }
     .topbar-title h1 {
       margin: 0;
-      font-size: 1.75rem;
-      color: var(--choco-dark);
+      font-size: clamp(1.32rem, 2.6vw, 1.78rem);
+      font-weight: 800;
       letter-spacing: -0.02em;
+      color: var(--choco-dark);
+    }
+    .topbar-title p {
+      margin: 2px 0 0;
+      font-size: 0.94rem;
+      color: var(--choco-muted);
+    }
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
     }
 
     .container {
-      width: 100%;
-      margin: 0 auto;
       display: grid;
-      grid-template-columns: minmax(320px, 440px) minmax(0, 1fr);
-      gap: 28px;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 24px;
       align-items: start;
     }
-    @media (max-width: 980px) {
-      .container { grid-template-columns: minmax(0, 1fr); gap: 24px; }
-      body { padding: 20px 14px; font-size: 16px; }
+    .stack-col {
+      display: grid;
+      gap: 24px;
+      min-width: 0;
+    }
+    @media (max-width: 960px) {
+      .container { grid-template-columns: 1fr; }
     }
 
     .card {
-      min-width: 0;
-      max-width: 100%;
       background: var(--cream-card);
       border: 2px solid var(--cream-border);
-      border-radius: 24px;
-      padding: 36px;
-      box-shadow: 0 16px 40px rgba(62, 39, 35, 0.06);
+      border-radius: var(--radius-card);
+      padding: 26px;
+      box-shadow: var(--shadow-card);
+      min-width: 0;
     }
-    @media (max-width: 640px) {
-      .card { padding: 22px 18px; border-radius: 18px; }
-      .output-media-grid { grid-template-columns: 1fr !important; }
-    }
+    .card-full { margin-bottom: 24px; }
+    .card-bottom { margin-top: 24px; }
 
     h2 {
-      margin: 0 0 10px;
-      font-size: 1.45rem;
+      margin: 0 0 8px;
+      font-size: 1.28rem;
+      font-weight: 800;
       color: var(--choco-dark);
       display: flex;
       align-items: center;
-      gap: 12px;
+      gap: 10px;
+      flex-wrap: wrap;
     }
     .subtitle {
-      margin: 0 0 28px;
-      font-size: 1rem;
+      margin: 0 0 20px;
+      font-size: 0.98rem;
       color: var(--choco-muted);
+      line-height: 1.5;
+    }
+
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 10px;
     }
 
     label {
@@ -160,343 +175,426 @@
       align-items: center;
       gap: 8px;
       font-size: 1rem;
-      font-weight: 600;
+      font-weight: 700;
+      color: var(--choco-dark);
       margin-bottom: 10px;
-      color: var(--choco-main);
     }
 
-    input[type="password"],
-    select,
-    textarea {
+    input, select, textarea {
       width: 100%;
-      padding: 16px 18px;
+      padding: 14px 16px;
       border-radius: 14px;
       border: 2px solid var(--cream-border);
-      background: var(--cream-bg);
+      background: #FFFFFF;
       color: var(--choco-dark);
-      margin-bottom: 24px;
       font-size: 1rem;
-      line-height: 1.6;
-      transition: border-color 0.2s;
+      min-height: 48px;
+      margin-bottom: 18px;
+      transition: border-color 0.2s, box-shadow 0.2s;
     }
-    input[type="password"]:focus,
-    select:focus,
-    textarea:focus {
+    textarea { min-height: 120px; resize: vertical; }
+    input:focus, select:focus, textarea:focus {
       outline: none;
+      border-color: var(--choco-main);
+      box-shadow: 0 0 0 3px rgba(78, 52, 46, 0.12);
+    }
+    input:disabled, select:disabled, textarea:disabled {
+      opacity: 0.65;
+      background: var(--cream-soft);
+      cursor: not-allowed;
+    }
+
+    /* Buttons & Chips (minimum 48px touch comfort) */
+    .btn {
+      width: 100%;
+      min-height: 50px;
+      padding: 13px 20px;
+      border: 2px solid transparent;
+      border-radius: 14px;
+      background: var(--choco-main);
+      color: #FFFDF9;
+      font-weight: 700;
+      font-size: 1.02rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      text-decoration: none;
+      transition: background 0.18s, transform 0.1s;
+    }
+    .btn:hover { background: var(--choco-hover); }
+    .btn:active { transform: scale(0.99); }
+    .btn:disabled { opacity: 0.6; cursor: not-allowed; }
+    .btn:focus-visible, .btn-chip:focus-visible, .seg-btn:focus-visible, .acc-head:focus-visible, .product-card:focus-visible {
+      outline: 3px solid var(--choco-main);
+      outline-offset: 2px;
+    }
+
+    .btn-secondary {
+      background: var(--cream-soft);
+      color: var(--choco-dark);
+      border-color: var(--cream-border);
+    }
+    .btn-secondary:hover { background: #E7DAC6; }
+    .btn-logout { width: auto; min-height: 46px; padding: 10px 18px; font-size: 0.95rem; }
+
+    .btn-chip {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      min-height: 44px;
+      padding: 8px 15px;
+      border-radius: 12px;
+      border: 1.5px solid var(--cream-border);
+      background: var(--cream-soft);
+      color: var(--choco-dark);
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: none;
+      transition: background 0.16s, border-color 0.16s;
+    }
+    .btn-chip:hover { background: #E8DCCB; border-color: var(--choco-muted); }
+    .btn-chip.is-active {
+      background: var(--choco-main);
+      color: #FFFDF9;
       border-color: var(--choco-main);
     }
 
-    /* Visual Workflow Dinamis */
-    @keyframes pulseGlow {
-      0%, 100% { box-shadow: 0 0 0 0 rgba(78, 52, 46, 0.25); }
-      50% { box-shadow: 0 0 0 8px rgba(78, 52, 46, 0); }
-    }
-    .wf-progress-bar {
-      width: 100%;
-      height: 10px;
-      border-radius: 999px;
+    /* Segmented Control (wide for mobile) */
+    .seg-group {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 6px;
+      padding: 6px;
+      border-radius: 16px;
       background: var(--cream-soft);
-      border: 1px solid var(--cream-border);
+      border: 1.5px solid var(--cream-border);
+      width: 100%;
+      max-width: 480px;
+    }
+    .seg-btn {
+      min-height: 48px;
+      padding: 10px 12px;
+      border: none;
+      border-radius: 12px;
+      background: transparent;
+      color: var(--choco-muted);
+      font-weight: 700;
+      font-size: 0.95rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      white-space: nowrap;
+      transition: background 0.18s, color 0.18s;
+    }
+    .seg-btn:hover { color: var(--choco-dark); background: rgba(78, 52, 46, 0.06); }
+    .seg-btn.is-active {
+      background: var(--choco-main);
+      color: #FFFDF9;
+      box-shadow: 0 3px 10px rgba(78, 52, 46, 0.22);
+    }
+
+    /* Badges & Pills */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-height: 34px;
+      padding: 5px 14px;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      background: var(--cream-soft);
+      color: var(--choco-muted);
+      border: 1.5px solid var(--cream-border);
+    }
+    .badge.running { background: var(--ok-bg); color: var(--ok-text); border-color: var(--ok-border); }
+    .badge.offline { background: var(--err-bg); color: var(--err-text); border-color: var(--err-border); }
+    .badge.warn { background: var(--warn-bg); color: var(--warn-text); border-color: var(--warn-border); }
+
+    .tag-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 11px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      background: var(--choco-main);
+      color: #FFFDF9;
+    }
+    .tag-pill.soft { background: var(--cream-soft); color: var(--choco-dark); border: 1.5px solid var(--cream-border); }
+    .tag-pill.ok { background: var(--ok-bg); color: var(--ok-text); border: 1.5px solid var(--ok-border); }
+    .tag-pill.err { background: var(--err-bg); color: var(--err-text); border: 1.5px solid var(--err-border); }
+    .tag-pill.warn { background: var(--warn-bg); color: var(--warn-text); border: 1.5px solid var(--warn-border); }
+
+    /* Running Banner */
+    .running-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 14px;
+      padding: 16px 20px;
+      margin-bottom: 22px;
+      border-radius: 18px;
+      background: var(--ok-bg);
+      border: 2px solid var(--ok-border);
+      color: var(--ok-text);
+      font-weight: 700;
+      font-size: 0.98rem;
+    }
+    .running-banner-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    /* TOP PRODUCT CARDS ON '/' (NO heavy video embeds!) */
+    .products-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(min(100%, 310px), 1fr));
+      gap: 20px;
+    }
+    .product-card {
+      background: var(--cream-soft);
+      border: 2px solid var(--cream-border);
+      border-radius: 18px;
       overflow: hidden;
-      margin-bottom: 20px;
+      display: flex;
+      flex-direction: column;
+      text-decoration: none;
+      color: var(--choco-dark);
+      transition: transform 0.18s, border-color 0.18s, box-shadow 0.18s;
+      min-width: 0;
     }
-    .wf-progress-fill {
+    .product-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--choco-main);
+      box-shadow: 0 12px 26px rgba(44, 26, 18, 0.1);
+    }
+    .product-thumb-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      background: #EFE6D8;
+      border-bottom: 1.5px solid var(--cream-border);
+      overflow: hidden;
+    }
+    .product-thumb-img {
+      width: 100%;
       height: 100%;
-      width: 0%;
-      background: linear-gradient(90deg, var(--choco-main), #8D6E63);
-      transition: width 0.45s ease;
+      object-fit: cover;
+      display: block;
     }
+    .product-thumb-fallback {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      color: var(--choco-muted);
+      font-size: 0.92rem;
+      font-weight: 600;
+      padding: 16px;
+      text-align: center;
+    }
+    .product-thumb-top {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      right: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+      pointer-events: none;
+    }
+    .product-card-body {
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      flex: 1;
+      min-width: 0;
+    }
+    .product-cat-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 0.84rem;
+      color: var(--choco-muted);
+      font-weight: 700;
+    }
+    .product-name {
+      margin: 0;
+      font-size: 1.12rem;
+      font-weight: 800;
+      line-height: 1.38;
+      color: var(--choco-dark);
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .product-shop {
+      font-size: 0.92rem;
+      color: var(--choco-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .product-meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: auto;
+      padding-top: 4px;
+    }
+    .meta-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 10px;
+      border-radius: 10px;
+      background: var(--cream-card);
+      border: 1px solid var(--cream-border);
+      font-size: 0.84rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      color: var(--choco-dark);
+    }
+    .product-card-cta {
+      padding: 13px 18px;
+      min-height: 48px;
+      background: var(--cream-card);
+      border-top: 1.5px solid var(--cream-border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 0.95rem;
+      color: var(--choco-main);
+    }
+
+    /* Workflow Steps */
     .wf-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
       gap: 12px;
+      margin-top: 16px;
     }
-    @media (max-width: 640px) { .wf-grid { grid-template-columns: 1fr; } }
-    .debate-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
-      gap: 14px;
-      align-items: start;
-    }
-    @media (max-width: 768px) { .debate-grid { grid-template-columns: 1fr; } }
-
-    .section-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-      flex-wrap: wrap;
-      margin-bottom: 10px;
-    }
-    .toolbar-actions {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-    .btn-chip {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 7px 12px;
-      min-height: 36px;
-      border-radius: 10px;
-      border: 1.5px solid var(--cream-border);
-      background: var(--cream-soft);
-      color: var(--choco-dark);
-      font-size: 0.8rem;
-      font-weight: 700;
-      cursor: pointer;
-      transition: background 0.18s, border-color 0.18s, transform 0.1s;
-    }
-    .btn-chip:hover { background: #E9DEC9; border-color: var(--choco-muted); }
-    .btn-chip:active { transform: scale(0.98); }
-    .btn-chip:focus-visible, .acc-head:focus-visible { outline: 2px solid var(--choco-main); outline-offset: 2px; }
-
-    /* Accordion Cards */
-    .acc-card {
-      border-radius: 16px;
-      background: var(--cream-soft);
-      border: 1.5px solid var(--cream-border);
-      overflow: hidden;
-      transition: border-color 0.2s, box-shadow 0.2s;
-      min-width: 0;
-    }
-    .acc-card.is-winner {
-      background: var(--ok-bg);
-      border-color: var(--ok-border);
-      color: var(--ok-text);
-    }
-    .acc-card:hover { border-color: #CBB79E; }
-    .acc-card.is-winner:hover { border-color: #81C784; }
-
-    .acc-head {
-      width: 100%;
-      background: transparent;
-      border: none;
-      padding: 14px 16px;
-      min-height: 48px;
-      display: flex;
-      align-items: flex-start;
-      justify-content: space-between;
-      gap: 12px;
-      text-align: left;
-      cursor: pointer;
-      color: inherit;
-      transition: background 0.18s;
-    }
-    .acc-head:hover { background: rgba(78, 52, 46, 0.045); }
-    .acc-head-main { min-width: 0; flex: 1; }
-    .acc-title-row {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-      font-weight: 700;
-      font-size: 0.94rem;
-      color: var(--choco-dark);
-    }
-    .acc-card.is-winner .acc-title-row { color: var(--ok-text); }
-    .acc-sub {
-      margin-top: 4px;
-      font-size: 0.8rem;
-      color: var(--choco-muted);
-      line-height: 1.45;
-      overflow-wrap: anywhere;
-    }
-    .acc-preview-chips {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      margin-top: 8px;
-    }
-    .mini-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      padding: 3px 9px;
-      border-radius: 999px;
-      background: var(--cream-card);
-      border: 1px solid var(--cream-border);
-      font-size: 0.74rem;
-      font-weight: 600;
-      color: var(--choco-dark);
-      max-width: 100%;
-    }
-    .mini-pill .score-num {
-      font-variant-numeric: tabular-nums;
-      color: var(--ok-text);
-      font-weight: 700;
-    }
-    .tag-pill {
-      display: inline-flex;
-      align-items: center;
-      padding: 2px 9px;
-      border-radius: 999px;
-      font-size: 0.72rem;
-      font-weight: 700;
-      letter-spacing: 0.03em;
-      text-transform: uppercase;
-      background: var(--choco-main);
-      color: #FFFDF9;
-    }
-    .tag-pill.soft { background: var(--cream-card); color: var(--choco-main); border: 1px solid var(--cream-border); }
-    .tag-pill.ok { background: var(--ok-bg); color: var(--ok-text); border: 1px solid var(--ok-border); }
-    .tag-pill.err { background: #FDECEA; color: #9F2A1C; border: 1px solid #F5C2BC; }
-
-    .acc-right {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      flex-shrink: 0;
-      margin-top: 2px;
-    }
-    .acc-chevron {
-      width: 28px;
-      height: 28px;
-      border-radius: 8px;
-      background: var(--cream-card);
-      border: 1px solid var(--cream-border);
-      display: grid;
-      place-items: center;
-      color: var(--choco-main);
-      font-size: 0.8rem;
-      font-weight: 700;
-      transition: transform 0.2s ease, background 0.18s;
-    }
-    .acc-card.is-open .acc-chevron { transform: rotate(180deg); background: var(--choco-main); color: #FFFDF9; border-color: var(--choco-main); }
-
-    .acc-body {
-      display: none;
-      padding: 0 16px 16px;
-      border-top: 1px dashed var(--cream-border);
-    }
-    .acc-card.is-open > .acc-body { display: block; padding-top: 14px; }
-
-    .prod-card {
-      padding: 12px 14px;
-      border-radius: 12px;
-      background: var(--cream-card);
-      border: 1px solid var(--cream-border);
-      margin-bottom: 10px;
-    }
-    .prod-card:last-child { margin-bottom: 0; }
-    .prod-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 10px;
-      flex-wrap: wrap;
-      margin-bottom: 6px;
-    }
-    .prod-title { font-weight: 700; font-size: 0.9rem; color: var(--choco-dark); line-height: 1.4; }
-    .prod-score-badge {
-      padding: 3px 9px;
-      border-radius: 8px;
-      background: var(--ok-bg);
-      border: 1px solid var(--ok-border);
-      color: var(--ok-text);
-      font-size: 0.75rem;
-      font-weight: 700;
-      font-variant-numeric: tabular-nums;
-      white-space: nowrap;
-    }
-    .prod-shop-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      margin-bottom: 8px;
-      font-size: 0.77rem;
-      color: var(--choco-main);
-    }
-    .prod-detail-txt {
-      font-size: 0.81rem;
-      color: var(--choco-dark);
-      line-height: 1.55;
-      margin-bottom: 6px;
-      overflow-wrap: anywhere;
-    }
-    .prod-trend-txt {
-      font-size: 0.78rem;
-      color: var(--choco-muted);
-      line-height: 1.5;
-      padding-left: 10px;
-      border-left: 2.5px solid var(--cream-border);
-      overflow-wrap: anywhere;
-    }
-    .arg-box {
-      margin-top: 10px;
-      padding: 10px 12px;
-      border-radius: 10px;
-      background: var(--cream-card);
-      border: 1px solid var(--cream-border);
-      font-size: 0.81rem;
-      line-height: 1.5;
-      overflow-wrap: anywhere;
-    }
-
-    /* Draft & 3 Scene Studio Layout */
-    .draft-scenes-layout {
-      display: grid;
-      grid-template-columns: minmax(250px, 340px) minmax(0, 1fr);
-      gap: 24px;
-      align-items: start;
-    }
-    .draft-media-col {
-      position: sticky;
-      top: 20px;
-      background: var(--cream-soft);
-      border: 1.5px solid var(--cream-border);
-      border-radius: 18px;
-      padding: 16px;
-    }
-    .scenes-stack { display: grid; gap: 10px; min-width: 0; }
-    .scene-pre {
-      font-size: 0.87rem;
-      line-height: 1.65;
-      color: var(--choco-dark);
-      white-space: pre-wrap;
-      overflow-wrap: anywhere;
-      background: var(--cream-card);
-      border: 1px solid var(--cream-border);
-      border-radius: 12px;
-      padding: 12px 14px;
-    }
-    .matrix-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; margin-top: 12px; border-radius: 12px; border: 1px solid var(--cream-border); background: var(--cream-card); }
-
-    /* Galeri Video Final & Penjadwalan */
-    .final-videos-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr));
-      gap: 18px;
-    }
-    .final-video-card {
+    .wf-node {
       background: var(--cream-soft);
       border: 2px solid var(--cream-border);
       border-radius: 16px;
-      padding: 14px;
+      padding: 15px;
       display: flex;
       flex-direction: column;
-      gap: 10px;
-      min-width: 0;
+      gap: 6px;
+      opacity: 0.78;
     }
-    .final-video-folder {
+    .wf-node.is-done { opacity: 1; background: var(--ok-bg); border-color: var(--ok-border); color: var(--ok-text); }
+    .wf-node.is-running { opacity: 1; background: #FFF8EE; border-color: var(--choco-main); color: var(--choco-dark); animation: pulseGlow 1.6s infinite; }
+    .wf-node.is-error { opacity: 1; background: var(--err-bg); border-color: var(--err-border); color: var(--err-text); }
+    .wf-node-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.8rem;
       font-weight: 700;
-      font-size: 0.94rem;
-      color: var(--choco-dark);
-      text-align: center;
-      word-break: break-all;
-      line-height: 1.3;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
     }
-    .final-video-player {
+    .wf-node-title { font-weight: 800; font-size: 1rem; line-height: 1.35; }
+    .wf-node-est { font-size: 0.85rem; opacity: 0.9; }
+    @keyframes pulseGlow {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(78, 52, 46, 0.25); }
+      50% { box-shadow: 0 0 0 6px rgba(78, 52, 46, 0.08); }
+    }
+    .progress-bar-wrap {
       width: 100%;
-      aspect-ratio: 9 / 16;
-      max-height: 410px;
-      border-radius: 12px;
-      border: 1.5px solid var(--cream-border);
-      background: #000;
-      display: block;
+      height: 10px;
+      background: var(--cream-soft);
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid var(--cream-border);
     }
+    .progress-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--choco-main);
+      transition: width 0.4s ease;
+    }
+
+    /* Upload & Schedules & Monitor */
+    .upload-box {
+      border: 2px dashed var(--choco-muted);
+      background: var(--cream-soft);
+      border-radius: 16px;
+      padding: 24px 18px;
+      min-height: 120px;
+      text-align: center;
+      cursor: pointer;
+      margin-bottom: 18px;
+      transition: background 0.2s, border-color 0.2s;
+    }
+    .upload-box:hover { background: #E9DEC9; border-color: var(--choco-dark); }
+    .upload-box p { margin: 10px 0 0; font-size: 0.96rem; color: var(--choco-muted); }
+
+    .preview-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+    .preview-item {
+      position: relative;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 2px solid var(--cream-border);
+      aspect-ratio: 1;
+      background: var(--cream-soft);
+    }
+    .preview-item img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .remove-img {
+      position: absolute;
+      top: 6px;
+      right: 6px;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: none;
+      background: rgba(35, 20, 14, 0.88);
+      color: #fff;
+      font-size: 1.15rem;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      padding: 0;
+    }
+
+    .form-action-pair {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
     .sched-presets {
       display: flex;
       flex-wrap: wrap;
@@ -505,209 +603,33 @@
     }
     .sched-form-row {
       display: grid;
-      grid-template-columns: 120px minmax(0, 1fr) auto;
-      gap: 8px;
+      grid-template-columns: 132px minmax(0, 1fr) auto;
+      gap: 10px;
       align-items: center;
       margin-bottom: 16px;
     }
-    .sched-form-row input {
-      margin: 0;
-      padding: 10px 12px;
-      font-size: 0.92rem;
-    }
-    .sched-list {
-      display: grid;
-      gap: 10px;
-    }
+    .sched-form-row input { margin: 0; }
+    .sched-list { display: grid; gap: 10px; }
     .sched-item {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
-      padding: 12px 14px;
+      gap: 12px;
+      padding: 14px 16px;
       background: var(--cream-soft);
       border: 1.5px solid var(--cream-border);
       border-radius: 14px;
       flex-wrap: wrap;
     }
     .sched-item.is-off { opacity: 0.65; }
-    .sched-time {
-      font-weight: 800;
-      font-size: 1.02rem;
-      color: var(--choco-dark);
-    }
-    .sched-actions {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      flex-wrap: wrap;
-    }
+    .sched-time { font-weight: 800; font-size: 1.08rem; color: var(--choco-dark); }
+    .sched-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 
-    @media (max-width: 840px) {
-      .draft-scenes-layout { grid-template-columns: 1fr; gap: 18px; }
-      .draft-media-col { position: static; }
-    }
-    @media (max-width: 640px) {
-      .topbar-title h1 { font-size: 1.35rem; }
-      .acc-head { padding: 12px; }
-      .acc-body { padding: 0 12px 12px; }
-      .btn-chip { padding: 6px 10px; font-size: 0.76rem; }
-      .sched-form-row { grid-template-columns: 1fr; }
-    }
-    .debate-box {
-      padding: 16px;
-      border-radius: 14px;
-      background: var(--cream-soft);
-      border: 2px solid var(--cream-border);
-      font-size: 0.92rem;
-      word-break: break-word;
-    }
-    .debate-box.winner {
-      background: var(--ok-bg);
-      border-color: var(--ok-border);
-      color: var(--ok-text);
-    }
-    .wf-node {
-      background: var(--cream-soft);
-      border: 2px solid var(--cream-border);
-      border-radius: 16px;
-      padding: 14px;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      transition: all 0.25s ease;
-      opacity: 0.72;
-    }
-    .wf-node.is-done {
-      opacity: 1;
-      background: var(--ok-bg);
-      border-color: var(--ok-border);
-      color: var(--ok-text);
-    }
-    .wf-node.is-running {
-      opacity: 1;
-      background: #FFF8EE;
-      border-color: var(--choco-main);
-      color: var(--choco-dark);
-      animation: pulseGlow 1.6s infinite;
-    }
-    .wf-node.is-error {
-      opacity: 1;
-      background: var(--err-bg);
-      border-color: var(--err-border);
-      color: var(--err-text);
-    }
-    .wf-node-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-      font-size: 0.76rem;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-    }
-    .wf-node-title { font-weight: 700; font-size: 0.94rem; line-height: 1.35; }
-    .wf-node-est { font-size: 0.8rem; opacity: 0.85; }
-
-    /* Upload Dropzone */
-    .upload-box {
-      border: 2px dashed var(--choco-muted);
-      background: var(--cream-soft);
-      border-radius: 16px;
-      padding: 24px;
-      text-align: center;
-      cursor: pointer;
-      margin-bottom: 20px;
-      transition: background 0.2s, border-color 0.2s;
-    }
-    .upload-box:hover {
-      background: #EDE1D1;
-      border-color: var(--choco-dark);
-    }
-    .upload-box p {
-      margin: 10px 0 0;
-      font-size: 0.95rem;
-      color: var(--choco-muted);
-    }
-    .preview-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 12px;
-      margin-bottom: 24px;
-    }
-    .preview-item {
-      position: relative;
-      border-radius: 12px;
-      overflow: hidden;
-      border: 2px solid var(--cream-border);
-      aspect-ratio: 1;
-      background: var(--cream-soft);
-    }
-    .preview-item img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: block;
-    }
-    .remove-img {
-      position: absolute;
-      top: 6px;
-      right: 6px;
-      width: 28px;
-      height: 28px;
-      border-radius: 50%;
-      border: none;
-      background: rgba(44, 26, 18, 0.85);
-      color: #fff;
-      cursor: pointer;
-      display: grid;
-      place-items: center;
-      padding: 0;
-    }
-
-    /* Buttons */
-    .btn {
-      width: 100%;
-      padding: 16px 22px;
-      border: none;
-      border-radius: 14px;
-      background: var(--choco-main);
-      color: #FFFDF9;
-      font-weight: 700;
-      font-size: 1.05rem;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 10px;
-      transition: background 0.2s, transform 0.1s;
-    }
-    .btn:hover { background: var(--choco-hover); }
-    .btn:active { transform: scale(0.99); }
-    .btn:disabled { opacity: 0.6; cursor: not-allowed; }
-
-    .btn-secondary {
-      background: var(--cream-soft);
-      color: var(--choco-dark);
-      border: 2px solid var(--cream-border);
-      margin-top: 14px;
-    }
-    .btn-secondary:hover { background: #E6D9C7; }
-
-    .btn-logout {
-      width: auto;
-      padding: 10px 18px;
-      font-size: 0.92rem;
-    }
-
-    /* Status & Alerts */
     .status {
-      margin-top: 20px;
+      margin-top: 16px;
       padding: 16px 18px;
       border-radius: 14px;
-      font-size: 0.95rem;
+      font-size: 0.96rem;
       display: none;
       white-space: pre-wrap;
       word-break: break-word;
@@ -715,334 +637,775 @@
     .status.ok { display: block; background: var(--ok-bg); color: var(--ok-text); border: 2px solid var(--ok-border); }
     .status.err { display: block; background: var(--err-bg); color: var(--err-text); border: 2px solid var(--err-border); }
 
-    .badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 6px 14px;
-      border-radius: 999px;
-      font-size: 0.85rem;
-      font-weight: 700;
-      background: var(--cream-soft);
-      color: var(--choco-muted);
-      border: 1px solid var(--cream-border);
-      margin-left: auto;
-    }
-    .badge.running {
-      background: var(--ok-bg);
-      color: var(--ok-text);
-      border-color: var(--ok-border);
-    }
-    .badge.offline {
-      background: var(--err-bg);
-      color: var(--err-text);
-      border-color: var(--err-border);
-    }
-
-    /* Monitor */
     pre.logs {
-      background: #2C1A12;
+      background: #23140E;
       border: 2px solid var(--choco-main);
       border-radius: 16px;
-      padding: 20px;
-      height: 280px;
+      padding: 18px;
+      height: 260px;
       max-width: 100%;
       overflow: auto;
-      font-size: 0.88rem;
+      font-size: 0.9rem;
       font-family: ui-monospace, Consolas, monospace;
-      color: #F5E6D3;
+      color: #F7ECDC;
       white-space: pre-wrap;
       overflow-wrap: anywhere;
-      word-break: break-word;
-      margin: 0 0 28px;
-      line-height: 1.6;
+      margin: 0 0 22px 0;
     }
-
     .rdp-frame {
-      width: 100%;
-      min-height: 300px;
-      border-radius: 16px;
+      background: #1C100B;
       border: 2px solid var(--cream-border);
-      background: var(--cream-soft);
+      border-radius: 16px;
+      overflow: hidden;
+      min-height: 210px;
       display: grid;
       place-items: center;
-      overflow: hidden;
+      margin-bottom: 22px;
     }
+    .rdp-img { width: 100%; display: block; height: auto; }
     .rdp-placeholder {
-      padding: 40px 24px;
+      padding: 32px 20px;
       text-align: center;
-      color: var(--choco-muted);
+      color: #DFD2C3;
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 12px;
+      gap: 10px;
+      font-size: 0.95rem;
     }
-    .rdp-img {
+
+    .live-latest-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+      padding: 14px 16px;
+      border-radius: 16px;
+      background: var(--cream-soft);
+      border: 1.5px solid var(--cream-border);
+    }
+    .live-latest-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      min-width: 0;
+      flex: 1;
+    }
+    .live-latest-thumb {
+      width: 64px;
+      height: 64px;
+      border-radius: 12px;
+      object-fit: cover;
+      border: 1.5px solid var(--cream-border);
+      background: var(--cream-card);
+      flex-shrink: 0;
+    }
+
+    /* EXECUTION ANALYTICS CHART (Bottom Home Section) */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+    .kpi-box {
+      background: var(--cream-soft);
+      border: 1.5px solid var(--cream-border);
+      border-radius: 16px;
+      padding: 16px 18px;
+      min-width: 0;
+    }
+    .kpi-label {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--choco-muted);
+      margin-bottom: 6px;
+    }
+    .kpi-value {
+      font-size: clamp(1.3rem, 2.5vw, 1.7rem);
+      font-weight: 800;
+      color: var(--choco-dark);
+      font-variant-numeric: tabular-nums;
+      line-height: 1.2;
+    }
+    .kpi-sub {
+      margin-top: 4px;
+      font-size: 0.84rem;
+      color: var(--choco-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .chart-card-box {
+      background: var(--cream-soft);
+      border: 1.5px solid var(--cream-border);
+      border-radius: 18px;
+      padding: 18px;
+      margin-bottom: 18px;
+    }
+    .chart-scroll {
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      padding-bottom: 6px;
+    }
+    .chart-legend-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 12px;
+      font-size: 0.92rem;
+      color: var(--choco-muted);
+      font-weight: 600;
+    }
+    .legend-items {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 14px;
+    }
+    .legend-dot {
+      display: inline-block;
+      width: 12px;
+      height: 12px;
+      border-radius: 4px;
+      margin-right: 6px;
+      vertical-align: middle;
+    }
+
+    .exec-runs-list {
+      display: grid;
+      gap: 10px;
+    }
+    .exec-run-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding: 14px 16px;
+      background: var(--cream-card);
+      border: 1.5px solid var(--cream-border);
+      border-radius: 14px;
+      text-decoration: none;
+      color: var(--choco-dark);
+      min-height: 56px;
+      transition: border-color 0.16s, background 0.16s;
+    }
+    .exec-run-row:hover { border-color: var(--choco-main); background: #FFFBF3; }
+
+    /* DETAIL PRODUCT ROUTE ('/?folder=...') */
+    .detail-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 20px;
+      padding: 16px 20px;
+      background: var(--cream-card);
+      border: 2px solid var(--cream-border);
+      border-radius: 18px;
+      box-shadow: var(--shadow-card);
+    }
+    .detail-hero-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(290px, 380px);
+      gap: 24px;
+      align-items: start;
+    }
+    .detail-gallery {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+      gap: 12px;
+      margin-top: 16px;
+    }
+    .detail-gallery-btn {
+      padding: 0;
+      border: 2px solid var(--cream-border);
+      border-radius: 14px;
+      overflow: hidden;
+      aspect-ratio: 1;
+      background: var(--cream-soft);
+      cursor: pointer;
+    }
+    .detail-gallery-btn img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .detail-video-box {
+      background: var(--cream-soft);
+      border: 2px solid var(--cream-border);
+      border-radius: 18px;
+      padding: 16px;
+    }
+    .detail-video-player {
       width: 100%;
+      aspect-ratio: 9 / 16;
+      max-height: 520px;
+      border-radius: 14px;
+      background: #000;
       display: block;
-      object-fit: contain;
+    }
+
+    /* Debate & Prompting Scene Accordions inside Detail */
+    .debate-toolbar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+    .debate-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 330px), 1fr)); gap: 14px; }
+    .acc-card {
+      border-radius: 16px;
+      background: var(--cream-soft);
+      border: 1.5px solid var(--cream-border);
+      overflow: hidden;
+      min-width: 0;
+    }
+    .acc-card.is-winner { background: var(--ok-bg); border-color: var(--ok-border); color: var(--ok-text); }
+    .acc-head {
+      width: 100%;
+      background: transparent;
+      border: none;
+      padding: 15px 16px;
+      min-height: 52px;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      text-align: left;
+      cursor: pointer;
+      color: inherit;
+    }
+    .acc-head:hover { background: rgba(78, 52, 46, 0.045); }
+    .acc-head-main { min-width: 0; flex: 1; }
+    .acc-title-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-weight: 800;
+      font-size: 1rem;
+      color: var(--choco-dark);
+    }
+    .acc-card.is-winner .acc-title-row { color: var(--ok-text); }
+    .acc-sub {
+      margin-top: 4px;
+      font-size: 0.9rem;
+      color: var(--choco-muted);
+      line-height: 1.45;
+      overflow-wrap: anywhere;
+    }
+    .acc-preview-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .mini-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--cream-card);
+      border: 1px solid var(--cream-border);
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--choco-dark);
+      max-width: 100%;
+    }
+    .mini-pill .score-num { font-variant-numeric: tabular-nums; color: var(--ok-text); font-weight: 800; }
+    .acc-right { display: inline-flex; align-items: center; gap: 8px; flex-shrink: 0; margin-top: 2px; }
+    .acc-chevron {
+      width: 32px;
+      height: 32px;
+      border-radius: 10px;
+      background: var(--cream-card);
+      border: 1px solid var(--cream-border);
+      display: grid;
+      place-items: center;
+      color: var(--choco-main);
+      font-size: 0.9rem;
+      font-weight: 800;
+      transition: transform 0.2s ease, background 0.18s;
+    }
+    .acc-card.is-open .acc-chevron {
+      transform: rotate(180deg);
+      background: var(--choco-main);
+      color: #FFFDF9;
+      border-color: var(--choco-main);
+    }
+    .acc-body { display: none; padding: 0 16px 16px; border-top: 1px dashed var(--cream-border); }
+    .acc-card.is-open > .acc-body { display: block; padding-top: 14px; }
+
+    .prod-card {
+      padding: 13px 14px;
+      border-radius: 12px;
+      background: var(--cream-card);
+      border: 1px solid var(--cream-border);
+      margin-bottom: 10px;
+    }
+    .prod-card:last-child { margin-bottom: 0; }
+    .prod-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; flex-wrap: wrap; margin-bottom: 6px; }
+    .prod-title { font-weight: 800; font-size: 0.98rem; color: var(--choco-dark); line-height: 1.4; }
+    .prod-score-badge {
+      padding: 4px 10px;
+      border-radius: 8px;
+      background: var(--ok-bg);
+      border: 1px solid var(--ok-border);
+      color: var(--ok-text);
+      font-size: 0.82rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+    .prod-shop-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; font-size: 0.85rem; color: var(--choco-main); }
+    .prod-detail-txt { font-size: 0.9rem; color: var(--choco-dark); line-height: 1.55; margin-bottom: 6px; overflow-wrap: anywhere; }
+    .prod-trend-txt { font-size: 0.86rem; color: var(--choco-muted); line-height: 1.5; padding-left: 10px; border-left: 3px solid var(--cream-border); overflow-wrap: anywhere; }
+    .arg-box {
+      margin-top: 10px;
+      padding: 12px;
+      border-radius: 12px;
+      background: var(--cream-card);
+      border: 1px solid var(--cream-border);
+      font-size: 0.9rem;
+      line-height: 1.55;
+      overflow-wrap: anywhere;
+    }
+    .debate-box {
+      padding: 16px;
+      border-radius: 14px;
+      background: var(--cream-soft);
+      border: 1.5px solid var(--cream-border);
+      font-size: 0.96rem;
+      word-break: break-word;
+    }
+
+    .draft-scenes-layout {
+      display: grid;
+      grid-template-columns: minmax(250px, 340px) minmax(0, 1fr);
+      gap: 24px;
+      align-items: start;
+    }
+    .draft-media-col {
+      position: sticky;
+      top: 18px;
+      background: var(--cream-soft);
+      border: 1.5px solid var(--cream-border);
+      border-radius: 18px;
+      padding: 16px;
+    }
+    .scenes-stack { display: grid; gap: 12px; min-width: 0; }
+    .scene-pre {
+      font-size: 0.95rem;
+      line-height: 1.65;
+      color: var(--choco-dark);
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      background: var(--cream-card);
+      border: 1px solid var(--cream-border);
+      border-radius: 12px;
+      padding: 14px 16px;
+    }
+    .matrix-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; margin-top: 12px; border-radius: 12px; border: 1px solid var(--cream-border); background: var(--cream-card); }
+    .files-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(min(100%, 270px), 1fr));
+      gap: 10px;
+    }
+    .file-row-btn {
+      width: 100%;
+      min-height: 50px;
+      padding: 12px 14px;
+      border-radius: 14px;
+      background: var(--cream-soft);
+      border: 1.5px solid var(--cream-border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      color: var(--choco-dark);
+      font-size: 0.94rem;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: left;
+      transition: border-color 0.16s, background 0.16s;
+    }
+    .file-row-btn:hover { border-color: var(--choco-main); background: #EADFD0; }
+
+    .hidden { display: none !important; }
+
+    @media (max-width: 860px) {
+      .detail-hero-grid { grid-template-columns: 1fr; }
+      .draft-scenes-layout { grid-template-columns: 1fr; }
+      .draft-media-col { position: static; }
+      .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 640px) {
+      .app-shell { padding: 14px 12px 42px; }
+      .card { padding: 20px 16px; border-radius: 18px; }
+      .products-grid { grid-template-columns: 1fr; gap: 16px; }
+      .form-action-pair { grid-template-columns: 1fr; }
+      .sched-form-row { grid-template-columns: 1fr; }
+      .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+      .kpi-box { padding: 14px; }
+      .kpi-sub { white-space: normal; overflow: visible; text-overflow: clip; line-height: 1.35; }
+      .seg-btn { font-size: 0.9rem; padding: 10px 8px; }
+      .live-latest-strip { flex-direction: column; align-items: stretch; }
+      #liveLatestLink { width: 100%; justify-content: center; }
     }
   </style>
 </head>
 <body>
-
-  <!-- Login Gate -->
+  <!-- LOGIN VIEW -->
   <div id="loginView" class="login-wrap">
     <div class="login-card">
-      <div class="brand-icon">
-        <i data-lucide="shield-check" style="width:32px;height:32px;"></i>
+      <div class="login-brand">
+        <div class="brand-icon"><i data-lucide="film"></i></div>
+        <div>
+          <h2 style="margin:0;">Panel Otomasi Video</h2>
+          <p class="subtitle" style="margin:0;">Masukkan kata sandi untuk melanjutkan</p>
+        </div>
       </div>
-      <h1 style="margin:0 0 8px;font-size:1.65rem;">Akses Otomasi Video</h1>
-      <p class="subtitle">Masukkan password untuk membuka panel kontrol &amp; live monitor.</p>
-      <form id="loginForm">
+
+      <form id="loginForm" style="margin-top:24px;">
         <label for="passwordInput"><i data-lucide="lock" style="width:18px;height:18px;"></i> Password</label>
-        <input type="password" id="passwordInput" placeholder="Masukkan password..." required autocomplete="current-password" />
-        <button type="submit" id="loginBtn" class="btn">
-          <i data-lucide="log-in" style="width:20px;height:20px;"></i> Masuk
+        <input type="password" id="passwordInput" placeholder="Masukkan password..." required />
+        <button type="submit" class="btn">
+          <i data-lucide="log-in" style="width:20px;height:20px;"></i> Masuk Panel
         </button>
       </form>
       <div id="loginStatus" class="status"></div>
     </div>
   </div>
 
-  <!-- Main Dashboard -->
+  <!-- MAIN APP VIEW -->
   <div id="appView" class="app-shell hidden">
     <header class="topbar">
-      <div class="topbar-title">
-        <div class="brand-icon" style="margin:0;width:52px;height:52px;">
-          <i data-lucide="clapperboard" style="width:26px;height:26px;"></i>
-        </div>
-        <div>
+      <div class="topbar-left">
+        <div class="brand-icon"><i data-lucide="clapperboard"></i></div>
+        <div class="topbar-title">
           <h1>Agent Generate Video AI</h1>
-          <p class="subtitle" style="margin:0;">Kalodata &rarr; Gemini Video &rarr; Multi-WhatsApp</p>
+          <p>Kalodata &rarr; Debat Multi-Agent &rarr; Gemini Dinamis &rarr; WhatsApp</p>
         </div>
       </div>
-      <button type="button" id="logoutBtn" class="btn btn-secondary btn-logout" style="margin:0;">
-        <i data-lucide="log-out" style="width:18px;height:18px;"></i> Keluar
-      </button>
+      <div class="topbar-actions">
+        <button type="button" id="logoutBtn" class="btn btn-secondary btn-logout">
+          <i data-lucide="log-out" style="width:18px;height:18px;"></i> Keluar
+        </button>
+      </div>
     </header>
 
+    <!-- Banner eksekusi berjalan -->
     <div id="runningBanner" class="running-banner hidden">
-      <i data-lucide="loader-2" class="spin" style="width:22px;height:22px;flex-shrink:0;"></i>
-      <span>Otomasi sedang berjalan di server Nakama. Input dikunci sementara hingga proses selesai.</span>
+      <div class="running-banner-left">
+        <i data-lucide="loader-2" style="width:22px;height:22px;flex-shrink:0;"></i>
+        <span id="runningBannerText">Otomasi sedang berjalan di server Nakama.</span>
+      </div>
+      <a id="runningBannerLink" href="?folder=" class="btn-chip is-active" style="min-height:44px;white-space:nowrap;">
+        Pantau Detail Live &rarr;
+      </a>
     </div>
 
-    <!-- Video Final Per Folder (Paling Atas) -->
-    <section id="finalVideosSection" class="card" style="max-width:1280px;margin:0 auto 28px;">
-      <div class="section-head">
-        <h2 style="margin:0;"><i data-lucide="film" style="width:24px;height:24px;"></i> Video Final</h2>
-        <span id="finalVideosBadge" class="badge" style="margin:0;">0 Video</span>
-      </div>
-      <div id="finalVideosGrid" class="final-videos-grid" style="margin-top:16px;">
-        <div style="color:var(--choco-muted);font-size:0.95rem;">Memuat daftar video final...</div>
-      </div>
-    </section>
-
-    <!-- Visual Workflow Dinamis -->
-    <section class="card" style="max-width:1280px;margin:0 auto 28px;">
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:10px;">
-        <h2 style="margin:0;"><i data-lucide="git-branch" style="width:24px;height:24px;"></i> Visual Workflow Dinamis</h2>
-        <span id="wfPercentBadge" class="badge" style="margin:0;">Progres: 0%</span>
-      </div>
-      <p class="subtitle" style="margin-bottom:16px;">Status real-time dari Master Agent &rarr; 5 Agent Paralel &rarr; Debat Jangka Panjang &rarr; Kalodata/Gemini &rarr; WhatsApp.</p>
-      <div class="wf-progress-bar"><div id="wfProgressFill" class="wf-progress-fill"></div></div>
-      <div id="wfGrid" class="wf-grid"></div>
-    </section>
-
-    <!-- Live Sesi Perdebatan Agent -->
-    <section class="card" style="max-width:1280px;margin:0 auto 28px;">
-      <div class="section-head">
-        <h2 style="margin:0;"><i data-lucide="messages-square" style="width:24px;height:24px;"></i> Live Sesi Perdebatan Agent</h2>
-        <div class="toolbar-actions">
-          <button type="button" id="expandAllDebateBtn" class="btn-chip" onclick="toggleAllDebate(true)">Buka Semua</button>
-          <button type="button" id="collapseAllDebateBtn" class="btn-chip" onclick="toggleAllDebate(false)">Tutup Semua</button>
-          <span id="debateBadge" class="badge" style="margin:0;">Menunggu sesi</span>
-        </div>
-      </div>
-      <p class="subtitle" style="margin-bottom:18px;">Pantau ringkas atau buka detail tiap Master Agent, 5 Agent Kategori (2 produk + toko), Matriks Grafik, dan Keputusan Final.</p>
-      <div id="debateContainer" style="display:grid;gap:14px;">
-        <div class="debate-box">Belum ada sesi perdebatan aktif. Klik <strong>Jalankan</strong> untuk memulai debat agent.</div>
-      </div>
-    </section>
-
-    <main class="container">
-      <div style="display:grid;gap:28px;min-width:0;">
-      <!-- Control Panel -->
-      <section class="card">
-        <h2><i data-lucide="sliders-horizontal" style="width:24px;height:24px;"></i> Kontrol Eksekusi</h2>
-        <p class="subtitle">URL n8n &amp; daftar nomor WhatsApp dikelola aman di server.</p>
-
-        <form id="triggerForm">
-          <label for="modelSelect">
-            <i data-lucide="cpu" style="width:18px;height:18px;"></i> Model AI OpenCode
-          </label>
-          <select id="modelSelect">
-            <option value="sensenova/sensenova-6.8-flash">SenseNova 6.8 Flash (Hybrid Fast + Stabil - Rekomendasi)</option>
-            <option value="sensenova/sensenova-6.8-flash-lite">SenseNova 6.8 Flash-Lite (Fallback Ringan)</option>
-            <option value="freellm/auto:default">FreeLLM Auto (Super Cepat ~3 dtk)</option>
-            <option value="opencode/deepseek-v4.1-flash-free">OpenCode DeepSeek V4.1 Flash (Free)</option>
-            <option value="opencode/big-pickle">OpenCode Big Pickle (Free)</option>
-            <option value="opencode/mimo-v2.6-flash-free">OpenCode MiMo V2.6 Flash (Free)</option>
-            <option value="logfare/logfare/auto">Logfare Auto (DeepSeek/Fast Router)</option>
-            <option value="logfare/deepseek-v3.2">Logfare DeepSeek V3.2 (Perlu Opt-in /consent)</option>
-          </select>
-
-          <label for="customPrompt">
-            <i data-lucide="sparkles" style="width:18px;height:18px;"></i> Prompting Custom (Opsional)
-          </label>
-          <textarea id="customPrompt" rows="4" placeholder="Contoh: Buat video dengan gaya sinematik hangat, fokus pada fitur kamera, dan tambahkan karakter presenter..."></textarea>
-
-          <label>
-            <i data-lucide="image-plus" style="width:18px;height:18px;"></i> Upload Gambar Referensi (Maks. 3)
-          </label>
-          <div id="uploadBox" class="upload-box">
-            <i data-lucide="upload-cloud" style="width:36px;height:36px;color:var(--choco-main);"></i>
-            <p>Klik untuk pilih gambar karakter/referensi (JPG, PNG, WEBP &bull; Maks 3 file)</p>
-            <input type="file" id="imageInput" accept="image/jpeg,image/png,image/webp" multiple class="hidden" />
-          </div>
-          <div id="previewGrid" class="preview-grid hidden"></div>
-
-          <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px;">
-            <button type="button" id="saveBtn" class="btn btn-secondary" style="margin:0;">
-              <i data-lucide="save" style="width:20px;height:20px;"></i> Simpan Draft
-            </button>
-            <button type="submit" id="submitBtn" class="btn">
-              <i data-lucide="play" style="width:20px;height:20px;"></i> Jalankan
-            </button>
-          </div>
-          <button type="button" id="refreshBtn" class="btn btn-secondary">
-            <i data-lucide="refresh-cw" style="width:20px;height:20px;"></i> Refresh Live Log &amp; Screenshot RDP
-          </button>
-        </form>
-
-        <div id="statusBox" class="status"></div>
-      </section>
-
-      <!-- Penjadwalan Otomatis n8n & Server -->
-      <section id="scheduleSection" class="card">
+    <!-- ROUTE '/' : HOME DASHBOARD -->
+    <div id="homeView">
+      <!-- 1. TOP CARD: PRODUK & VIDEO FINAL (Tanpa embed video; klik menuju Detail Route) -->
+      <section id="finalVideosSection" class="card card-full">
         <div class="section-head">
-          <h2 style="margin:0;"><i data-lucide="calendar-clock" style="width:24px;height:24px;"></i> Penjadwalan Otomatis</h2>
-          <span id="schedNextBadge" class="badge" style="margin:0;">WIB</span>
+          <div>
+            <h2 style="margin:0;"><i data-lucide="shopping-bag" style="width:24px;height:24px;"></i> Produk &amp; Hasil Video</h2>
+            <p class="subtitle" style="margin:4px 0 0;">Ketuk kartu produk untuk membuka halaman detail lengkap (video final, sesi perdebatan, prompting scene &amp; arsip folder).</p>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+            <button type="button" id="filterFinalBtn" class="btn-chip is-active" onclick="setProductFilter('final')">Video Selesai</button>
+            <button type="button" id="filterAllBtn" class="btn-chip" onclick="setProductFilter('all')">Semua Run</button>
+            <span id="finalVideosBadge" class="badge">0 Produk</span>
+          </div>
         </div>
-        <p class="subtitle" style="margin-bottom:16px;">Aktif otomatis di n8n (default 07:00 WIB) dan tersimpan permanen di server. Tambah jadwal kapan saja.</p>
+        <div id="finalVideosGrid" class="products-grid">
+          <div style="color:var(--choco-muted);font-size:0.98rem;">Memuat daftar produk...</div>
+        </div>
+      </section>
 
-        <div class="sched-presets">
-          <button type="button" class="btn-chip" onclick="quickAddSchedule('07:00','Pagi')">+ 07:00 Pagi</button>
-          <button type="button" class="btn-chip" onclick="quickAddSchedule('13:00','Siang')">+ 13:00 Siang</button>
-          <button type="button" class="btn-chip" onclick="quickAddSchedule('18:00','Malam')">+ 18:00 Malam</button>
-          <button type="button" class="btn-chip" onclick="quickAddSchedule('00:00','Tengah Malam')">+ 00:00 Malam</button>
+      <!-- 2. VISUAL WORKFLOW DINAMIS -->
+      <section class="card card-full">
+        <div class="section-head">
+          <h2 style="margin:0;"><i data-lucide="git-branch" style="width:24px;height:24px;"></i> Visual Workflow Dinamis</h2>
+          <span id="wfPercentBadge" class="badge">Progres: 0%</span>
+        </div>
+        <p class="subtitle" style="margin-bottom:14px;">Alur real-time dari Master Agent &rarr; 5 Agent Paralel &rarr; Kalodata/Gemini &rarr; Multi-Scene Dinamis &rarr; WhatsApp.</p>
+        <div class="progress-bar-wrap"><div id="wfProgressFill" class="progress-bar-fill"></div></div>
+        <div id="wfGrid" class="wf-grid"></div>
+      </section>
+
+      <!-- 3. KONTROL EKSEKUSI + JADWAL + LIVE MONITOR -->
+      <main class="container">
+        <div class="stack-col">
+          <section class="card">
+            <h2><i data-lucide="sliders-horizontal" style="width:24px;height:24px;"></i> Kontrol Eksekusi</h2>
+            <p class="subtitle">URL n8n &amp; daftar nomor WhatsApp dikelola aman di server.</p>
+
+            <form id="triggerForm">
+              <label for="modelSelect"><i data-lucide="cpu" style="width:18px;height:18px;"></i> Model AI OpenCode</label>
+              <select id="modelSelect">
+                <option value="sensenova/sensenova-6.8-flash">SenseNova 6.8 Flash (Hybrid Fast + Stabil - Rekomendasi)</option>
+                <option value="sensenova/sensenova-6.8-flash-lite">SenseNova 6.8 Flash-Lite (Fallback Ringan)</option>
+                <option value="freellm/auto:default">FreeLLM Auto (Super Cepat ~3 dtk)</option>
+                <option value="opencode/deepseek-v4.1-flash-free">OpenCode DeepSeek V4.1 Flash (Free)</option>
+                <option value="opencode/big-pickle">OpenCode Big Pickle (Free)</option>
+                <option value="opencode/mimo-v2.6-flash-free">OpenCode MiMo V2.6 Flash (Free)</option>
+                <option value="logfare/logfare/auto">Logfare Auto (DeepSeek/Fast Router)</option>
+                <option value="logfare/deepseek-v3.2">Logfare DeepSeek V3.2 (Perlu Opt-in /consent)</option>
+              </select>
+
+              <label for="customPrompt"><i data-lucide="sparkles" style="width:18px;height:18px;"></i> Prompting Custom (Opsional)</label>
+              <textarea id="customPrompt" rows="4" placeholder="Contoh: Buat video dengan gaya sinematik hangat, fokus pada fitur kamera, dan tambahkan karakter presenter..."></textarea>
+
+              <label><i data-lucide="image-plus" style="width:18px;height:18px;"></i> Upload Gambar Referensi (Maks. 3)</label>
+              <div id="uploadBox" class="upload-box">
+                <i data-lucide="upload-cloud" style="width:36px;height:36px;color:var(--choco-main);"></i>
+                <p>Klik untuk pilih gambar karakter/referensi (JPG, PNG, WEBP &bull; Maks 3 file)</p>
+                <input type="file" id="imageInput" accept="image/jpeg,image/png,image/webp" multiple class="hidden" />
+              </div>
+              <div id="previewGrid" class="preview-grid hidden"></div>
+
+              <div class="form-action-pair">
+                <button type="button" id="saveBtn" class="btn btn-secondary">
+                  <i data-lucide="save" style="width:20px;height:20px;"></i> Simpan Draft
+                </button>
+                <button type="submit" id="submitBtn" class="btn">
+                  <i data-lucide="play" style="width:20px;height:20px;"></i> Jalankan
+                </button>
+              </div>
+              <button type="button" id="refreshBtn" class="btn btn-secondary">
+                <i data-lucide="refresh-cw" style="width:20px;height:20px;"></i> Refresh Live Log &amp; Screenshot RDP
+              </button>
+            </form>
+
+            <div id="statusBox" class="status"></div>
+          </section>
+
+          <section id="scheduleSection" class="card">
+            <div class="section-head">
+              <h2 style="margin:0;"><i data-lucide="calendar-clock" style="width:24px;height:24px;"></i> Penjadwalan Otomatis</h2>
+              <span id="schedNextBadge" class="badge">WIB</span>
+            </div>
+            <p class="subtitle" style="margin-bottom:16px;">Aktif otomatis di n8n (default 07:00 WIB) dan tersimpan permanen di server.</p>
+
+            <div class="sched-presets">
+              <button type="button" class="btn-chip" onclick="quickAddSchedule('07:00','Pagi')">+ 07:00 Pagi</button>
+              <button type="button" class="btn-chip" onclick="quickAddSchedule('13:00','Siang')">+ 13:00 Siang</button>
+              <button type="button" class="btn-chip" onclick="quickAddSchedule('18:00','Malam')">+ 18:00 Malam</button>
+              <button type="button" class="btn-chip" onclick="quickAddSchedule('00:00','Tengah Malam')">+ 00:00 Malam</button>
+            </div>
+
+            <div class="sched-form-row">
+              <input type="time" id="schedTimeInput" value="07:00" aria-label="Jam jadwal" />
+              <input type="text" id="schedLabelInput" placeholder="Label (mis. Siang)" maxlength="40" />
+              <button type="button" id="schedAddBtn" class="btn" style="width:auto;padding:12px 20px;">
+                <i data-lucide="plus" style="width:18px;height:18px;"></i> Tambah
+              </button>
+            </div>
+
+            <div id="schedList" class="sched-list">
+              <div style="color:var(--choco-muted);font-size:0.95rem;">Memuat jadwal n8n/server...</div>
+            </div>
+            <div id="schedStatusBox" class="status" style="margin-top:14px;"></div>
+          </section>
         </div>
 
-        <div class="sched-form-row">
-          <input type="time" id="schedTimeInput" value="07:00" aria-label="Jam jadwal" />
-          <input type="text" id="schedLabelInput" placeholder="Label (mis. Siang)" maxlength="40" />
-          <button type="button" id="schedAddBtn" class="btn" style="width:auto;padding:11px 16px;font-size:0.9rem;">
-            <i data-lucide="plus" style="width:17px;height:17px;"></i> Tambah
+        <section class="card">
+          <div class="section-head">
+            <h2 style="margin:0;"><i data-lucide="monitor" style="width:24px;height:24px;"></i> Live Monitor</h2>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <span id="usageBadge" class="badge" style="display:none;">Kuota: -</span>
+              <span id="agentBadge" class="badge">idle</span>
+            </div>
+          </div>
+          <p class="subtitle">Pantau log eksekusi OpenCode dan tampilan desktop RDP secara langsung.</p>
+
+          <label><i data-lucide="terminal" style="width:18px;height:18px;"></i> Live Terminal Log</label>
+          <pre id="logsBox" class="logs">Belum ada log. Klik "Refresh Live Log" atau jalankan otomasi.</pre>
+
+          <label><i data-lucide="camera" style="width:18px;height:18px;"></i> Live Server</label>
+          <div class="rdp-frame">
+            <div id="rdpPlaceholder" class="rdp-placeholder">
+              <i data-lucide="monitor-off" style="width:44px;height:44px;"></i>
+              <strong>Preview RDP belum tersedia</strong>
+              <span>Klik "Refresh Live Log &amp; Screenshot RDP" atau jalankan otomasi untuk memuat tampilan desktop.</span>
+            </div>
+            <img id="rdpImg" class="rdp-img hidden" alt="Screenshot Desktop RDP" />
+          </div>
+
+          <label><i data-lucide="package-check" style="width:18px;height:18px;"></i> Ringkasan Run Terbaru</label>
+          <div id="liveLatestBox" class="live-latest-strip">
+            <div class="live-latest-left">
+              <img id="liveLatestImg" class="live-latest-thumb hidden" alt="Produk terbaru" />
+              <div style="min-width:0;">
+                <div id="liveLatestTitle" style="font-weight:800;font-size:1rem;color:var(--choco-dark);">Belum ada data run terbaru</div>
+                <div id="liveLatestSub" style="font-size:0.9rem;color:var(--choco-muted);">Klik kartu produk atau tombol di kanan untuk melihat detail penuh.</div>
+              </div>
+            </div>
+            <a id="liveLatestLink" href="#" class="btn-chip hidden" style="white-space:nowrap;">Buka Detail &rarr;</a>
+          </div>
+        </section>
+      </main>
+
+      <!-- 4. BOTTOM CARD: CHART GRAFIK WAKTU EKSEKUSI & RATA-RATA KECEPATAN -->
+      <section id="execAnalyticsSection" class="card card-bottom">
+        <div class="section-head">
+          <div>
+            <h2 style="margin:0;"><i data-lucide="bar-chart-3" style="width:24px;height:24px;"></i> Grafik Waktu Eksekusi &amp; Kecepatan Video</h2>
+            <p class="subtitle" style="margin:4px 0 0;">Durasi proses tiap video dari awal debat hingga video selesai, beserta rata-rata harian, mingguan, dan bulanan.</p>
+          </div>
+          <div class="seg-group" role="tablist" aria-label="Rentang waktu grafik">
+            <button type="button" id="tabExecDaily" class="seg-btn is-active" onclick="setExecGranularity('daily')">Harian / Video</button>
+            <button type="button" id="tabExecWeekly" class="seg-btn" onclick="setExecGranularity('weekly')">Mingguan</button>
+            <button type="button" id="tabExecMonthly" class="seg-btn" onclick="setExecGranularity('monthly')">Bulanan</button>
+          </div>
+        </div>
+
+        <div id="execKpiGrid" class="kpi-grid">
+          <div class="kpi-box"><div class="kpi-label">Total Video Selesai</div><div class="kpi-value">-</div></div>
+          <div class="kpi-box"><div class="kpi-label">Rata-Rata Eksekusi</div><div class="kpi-value">-</div></div>
+          <div class="kpi-box"><div class="kpi-label">Rekor Tercepat</div><div class="kpi-value">-</div></div>
+          <div class="kpi-box"><div class="kpi-label">Video Terakhir</div><div class="kpi-value">-</div></div>
+        </div>
+
+        <div class="chart-card-box">
+          <div class="chart-legend-row">
+            <span id="execChartTitle" style="font-weight:800;color:var(--choco-dark);">Durasi Eksekusi per Video (Menit)</span>
+            <div class="legend-items">
+              <span><span class="legend-dot" style="background:#4E342E;"></span>Durasi Normal</span>
+              <span><span class="legend-dot" style="background:#166534;"></span>Paling Cepat</span>
+              <span><span class="legend-dot" style="background:#B86B2B;height:3px;width:16px;"></span>Garis Rata-Rata</span>
+            </div>
+          </div>
+          <div id="execChartContainer" class="chart-scroll">
+            <div style="padding:28px;text-align:center;color:var(--choco-muted);">Memuat grafik kecepatan eksekusi...</div>
+          </div>
+        </div>
+
+        <div id="execPeriodAvgRow" style="display:flex;flex-wrap:wrap;gap:10px;margin-bottom:16px;"></div>
+
+        <div id="execRunsList" class="exec-runs-list"></div>
+      </section>
+    </div>
+
+    <!-- ROUTE '/?folder=...' : DETAIL PRODUCT VIEW -->
+    <div id="detailView" class="hidden">
+      <div class="detail-topbar">
+        <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+          <button type="button" id="backHomeBtn" class="btn-chip" style="min-height:48px;">
+            <i data-lucide="arrow-left" style="width:18px;height:18px;"></i> Kembali ke Dashboard
+          </button>
+          <div>
+            <div id="detailFolderChip" style="font-size:0.86rem;font-weight:700;color:var(--choco-muted);">Folder: -</div>
+            <div id="detailBreadcrumbName" style="font-size:1.05rem;font-weight:800;color:var(--choco-dark);">Memuat detail produk...</div>
+          </div>
+        </div>
+        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+          <span id="detailStatusBadge" class="badge">Memuat</span>
+          <button type="button" id="detailRefreshBtn" class="btn-chip" style="min-height:48px;">
+            <i data-lucide="refresh-cw" style="width:17px;height:17px;"></i> Refresh Detail
           </button>
         </div>
-
-        <div id="schedList" class="sched-list">
-          <div style="color:var(--choco-muted);font-size:0.9rem;">Memuat jadwal n8n/server...</div>
-        </div>
-        <div id="schedStatusBox" class="status" style="margin-top:14px;"></div>
-      </section>
       </div>
 
-      <!-- Live Monitor -->
-      <section class="card">
-        <h2>
-          <i data-lucide="monitor" style="width:24px;height:24px;"></i> Live Monitor
-          <span id="usageBadge" class="badge" style="margin-left:auto;margin-right:8px;display:none;">Kuota: -</span>
-          <span id="agentBadge" class="badge" style="margin-left:0;">idle</span>
-        </h2>
-        <p class="subtitle">Pantau log eksekusi OpenCode dan tampilan desktop RDP secara langsung.</p>
+      <!-- Detail 1: Ringkasan Produk + Galeri + Video Final -->
+      <section class="card card-full">
+        <div class="detail-hero-grid">
+          <div style="min-width:0;">
+            <div id="detailCatPills" style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px;"></div>
+            <h2 id="detailProductTitle" style="font-size:clamp(1.3rem,2.8vw,1.72rem);line-height:1.3;margin-bottom:10px;">Memuat produk...</h2>
+            <p id="detailShopInfo" class="subtitle" style="margin-bottom:16px;">-</p>
 
-        <label><i data-lucide="terminal" style="width:18px;height:18px;"></i> Live Terminal Log</label>
-        <pre id="logsBox" class="logs">Belum ada log. Klik "Refresh Live Log" atau jalankan otomasi.</pre>
+            <div id="detailMetricsRow" style="display:flex;flex-wrap:wrap;gap:10px;margin-bottom:18px;"></div>
 
-        <label><i data-lucide="camera" style="width:18px;height:18px;"></i> Live Server</label>
-        <div class="rdp-frame" style="margin-bottom:28px;">
-          <div id="rdpPlaceholder" class="rdp-placeholder">
-            <i data-lucide="monitor-off" style="width:44px;height:44px;"></i>
-            <strong>Preview RDP belum tersedia</strong>
-            <span>Klik "Refresh Live Log &amp; Screenshot RDP" atau jalankan otomasi untuk memuat tampilan desktop.</span>
-          </div>
-          <img id="rdpImg" class="rdp-img hidden" alt="Screenshot Desktop RDP" />
-        </div>
-
-        <label><i data-lucide="package-check" style="width:18px;height:18px;"></i> Hasil Output (Kalodata &amp; Video)</label>
-        <div id="outputBox" style="background:var(--cream-soft);border:2px solid var(--cream-border);border-radius:16px;padding:20px;">
-          <div id="trendingInfo" style="margin-bottom:16px;font-size:0.95rem;color:var(--choco-main);">
-            Belum ada data produk. Jalankan otomasi untuk mengambil data Kalodata &amp; generate video.
-          </div>
-          <div class="output-media-grid" style="display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start;">
-            <div>
-              <div style="font-size:0.85rem;font-weight:600;margin-bottom:8px;color:var(--choco-muted);">Gambar Produk (product_1.jpg)</div>
-              <img id="productImg" class="hidden" style="width:100%;border-radius:12px;border:2px solid var(--cream-border);display:block;" alt="Produk" />
-              <div id="productEmpty" style="padding:24px;text-align:center;border-radius:12px;background:var(--cream-card);color:var(--choco-muted);font-size:0.85rem;">Belum ada gambar</div>
+            <div id="detailTrendingBox" class="debate-box" style="margin-bottom:18px;">
+              Memuat detail Kalodata...
             </div>
-            <div>
-              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;">
-                <span style="font-size:0.85rem;font-weight:600;color:var(--choco-muted);">Hasil Video (video_1.mp4)</span>
-                <span id="videoReviewPill" class="tag-pill soft">Review: Menunggu</span>
+
+            <label style="margin-bottom:8px;"><i data-lucide="images" style="width:18px;height:18px;"></i> Foto Produk &amp; Referensi</label>
+            <div id="detailGallery" class="detail-gallery"></div>
+          </div>
+
+          <div class="detail-video-box">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+              <strong style="font-size:1rem;">Hasil Video Final (video_1.mp4)</strong>
+              <span id="detailVideoReviewPill" class="tag-pill soft">Review: Menunggu</span>
+            </div>
+            <video id="detailVideoPlayer" controls playsinline preload="metadata" class="detail-video-player hidden"></video>
+            <div id="detailVideoEmpty" style="padding:40px 18px;text-align:center;border-radius:14px;background:var(--cream-card);color:var(--choco-muted);font-size:0.95rem;">
+              Video final belum tersedia untuk run ini.
+            </div>
+            <div id="detailVideoReviewNote" style="margin-top:10px;font-size:0.9rem;color:var(--choco-muted);display:none;"></div>
+            <a id="detailDownloadVideoBtn" href="#" download class="btn btn-secondary hidden" style="margin-top:12px;">
+              <i data-lucide="download" style="width:18px;height:18px;"></i> Unduh Video MP4
+            </a>
+          </div>
+        </div>
+      </section>
+
+      <!-- Detail 2: Live Sesi Perdebatan Agent (per Produk) -->
+      <section class="card card-full">
+        <div class="section-head">
+          <h2 style="margin:0;"><i data-lucide="messages-square" style="width:24px;height:24px;"></i> Sesi Perdebatan Agent</h2>
+          <div class="debate-toolbar">
+            <button type="button" class="btn-chip" onclick="toggleAllDebate(true)">Buka Semua</button>
+            <button type="button" class="btn-chip" onclick="toggleAllDebate(false)">Tutup Semua</button>
+            <span id="detailDebateBadge" class="badge">Menunggu sesi</span>
+          </div>
+        </div>
+        <p class="subtitle" style="margin-bottom:16px;">Pantau Master Agent, 5 Agent Kategori (2 produk + toko), Rangkuman, Matriks Grafik 10 Kandidat, dan Keputusan Final.</p>
+        <div id="detailDebateContainer" style="display:grid;gap:14px;">
+          <div class="debate-box">Memuat data perdebatan...</div>
+        </div>
+      </section>
+
+      <!-- Detail 3: Gambar Draft & Prompting Scene (Dinamis) -->
+      <section class="card card-full">
+        <div class="section-head">
+          <h2 style="margin:0;"><i data-lucide="film" style="width:24px;height:24px;"></i> Gambar Draft &amp; Prompting Scene</h2>
+          <div class="debate-toolbar">
+            <button type="button" class="btn-chip" onclick="toggleAllScenes(true)">Buka Semua</button>
+            <button type="button" class="btn-chip" onclick="toggleAllScenes(false)">Tutup Semua</button>
+            <span id="detailSceneCountBadge" class="badge">0 Scene</span>
+          </div>
+        </div>
+        <p class="subtitle">Gambar komposisi 9:16 serta pecahan prompting scene dinamis, kuota video, caption promosi, dan naskah voiceover.</p>
+        <div class="draft-scenes-layout">
+          <div class="draft-media-col">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;flex-wrap:wrap;">
+              <strong style="font-size:0.96rem;">Gambar Draft (draft_sheet.jpg)</strong>
+              <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                <span id="detailDraftReviewPill" class="tag-pill soft">Review: Menunggu</span>
+                <span id="detailDraftStatusPill" class="tag-pill soft">Menunggu</span>
               </div>
-              <video id="resultVideo" controls class="hidden" style="width:100%;border-radius:12px;border:2px solid var(--cream-border);background:#000;"></video>
-              <div id="videoReviewNote" style="margin-top:8px;font-size:0.8rem;color:var(--choco-muted);display:none;"></div>
-              <div id="videoEmpty" style="padding:24px;text-align:center;border-radius:12px;background:var(--cream-card);color:var(--choco-muted);font-size:0.85rem;">Belum ada video</div>
             </div>
+            <img id="detailDraftImg" class="hidden" style="width:100%;aspect-ratio:9/16;object-fit:cover;background:var(--cream-card);border-radius:14px;border:2px solid var(--cream-border);display:block;" alt="Draft Sheet 9:16" />
+            <div id="detailDraftEmpty" style="padding:48px 14px;text-align:center;border-radius:14px;background:var(--cream-card);color:var(--choco-muted);font-size:0.92rem;">
+              Belum ada draft gambar.
+            </div>
+            <div id="detailDraftReviewNote" style="margin-top:10px;font-size:0.9rem;color:var(--choco-muted);display:none;"></div>
+          </div>
+
+          <div id="detailScenesBox" class="scenes-stack">
+            <div class="debate-box" style="color:var(--choco-muted);">Memuat data prompting scene...</div>
           </div>
         </div>
       </section>
-    </main>
 
-    <!-- Card Gambar Draft & Pecahan Prompt 3 Scene -->
-    <section class="card" style="max-width:1280px;margin:28px auto 0;">
-      <div class="section-head">
-        <h2 style="margin:0;"><i data-lucide="layers" style="width:24px;height:24px;"></i> Gambar Draft &amp; Prompt 3 Scene</h2>
-        <div class="toolbar-actions">
-          <button type="button" class="btn-chip" onclick="toggleAllScenes(true)">Buka Semua</button>
-          <button type="button" class="btn-chip" onclick="toggleAllScenes(false)">Tutup Semua</button>
+      <!-- Detail 4: Arsip Folder Project (Khusus folder ini) -->
+      <section class="card">
+        <div class="section-head">
+          <h2 style="margin:0;"><i data-lucide="folder-open" style="width:24px;height:24px;"></i> Arsip File Folder Project</h2>
+          <span id="detailFilesCountBadge" class="badge">0 File</span>
         </div>
-      </div>
-      <p class="subtitle" style="margin-bottom:20px;">Preview gabungan aset (<code>draft_sheet.jpg</code>) dan accordion prompt terstruktur per scene + caption toko.</p>
-      <div class="draft-scenes-layout">
-        <div class="draft-media-col">
-          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;flex-wrap:wrap;">
-            <span style="font-size:0.88rem;font-weight:700;color:var(--choco-main);">Gambar Draft (draft_sheet.jpg)</span>
-            <div style="display:flex;gap:6px;align-items:center;">
-              <span id="draftReviewPill" class="tag-pill soft">Review: Menunggu</span>
-              <span id="draftStatusPill" class="tag-pill soft">Menunggu</span>
-            </div>
-          </div>
-          <img id="draftImg" class="hidden" style="width:100%;border-radius:12px;border:1.5px solid var(--cream-border);display:block;" alt="Gambar Draft" />
-          <div id="draftReviewNote" style="margin-top:8px;font-size:0.8rem;color:var(--choco-muted);display:none;"></div>
-          <div id="draftEmpty" style="padding:44px 18px;text-align:center;border-radius:12px;background:var(--cream-card);border:2px dashed var(--cream-border);color:var(--choco-muted);font-size:0.88rem;">
-            Belum ada gambar draft
-          </div>
-        </div>
-        <div id="scenesBox" class="scenes-stack">
-          <div class="debate-box" style="color:var(--choco-muted);">
-            Pecahan prompt 3 scene akan muncul di sini setelah agent menyusun <code>scenes.json</code>.
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <section class="card" style="max-width:1280px;margin:28px auto 0;">
-      <h2><i data-lucide="folder-open" style="width:24px;height:24px;"></i> Arsip Folder Project</h2>
-      <p class="subtitle">Klik file di bawah untuk melihat preview gambar, video, atau isi JSON-nya.</p>
-      <div id="foldersGrid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px;">
-        <div style="color:var(--choco-muted);font-size:0.95rem;">Memuat daftar folder...</div>
-      </div>
-    </section>
+        <p class="subtitle" style="margin-bottom:16px;">Klik file di bawah untuk membuka preview gambar, memutar video, atau membaca isi file JSON mentah.</p>
+        <div id="detailFilesGrid" class="files-grid"></div>
+      </section>
+    </div>
   </div>
 
   <!-- Modal Preview File -->
-  <div id="fileModal" class="hidden" style="position:fixed;inset:0;background:rgba(44,26,18,0.65);z-index:999;display:grid;place-items:center;padding:20px;">
-    <div style="width:100%;max-width:760px;max-height:90vh;overflow:auto;background:var(--cream-card);border:2px solid var(--cream-border);border-radius:20px;padding:24px;box-shadow:0 24px 60px rgba(0,0,0,0.35);">
+  <div id="fileModal" class="hidden" style="position:fixed;inset:0;background:rgba(35,20,14,0.68);z-index:999;display:grid;place-items:center;padding:18px;">
+    <div style="width:100%;max-width:800px;max-height:90vh;overflow:auto;background:var(--cream-card);border:2px solid var(--cream-border);border-radius:20px;padding:22px;box-shadow:0 24px 60px rgba(0,0,0,0.35);">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:16px;">
-        <h2 id="modalTitle" style="margin:0;font-size:1.2rem;word-break:break-all;">Preview File</h2>
-        <button type="button" id="closeModalBtn" class="btn btn-secondary" style="width:auto;padding:8px 14px;margin:0;">Tutup &times;</button>
+        <h2 id="modalTitle" style="margin:0;font-size:1.15rem;word-break:break-all;">Preview File</h2>
+        <button type="button" id="closeModalBtn" class="btn btn-secondary" style="width:auto;min-height:46px;padding:8px 16px;">Tutup &times;</button>
       </div>
       <div id="modalBody"></div>
     </div>
@@ -1053,6 +1416,8 @@
 
     const loginView = document.getElementById('loginView');
     const appView = document.getElementById('appView');
+    const homeView = document.getElementById('homeView');
+    const detailView = document.getElementById('detailView');
     const loginForm = document.getElementById('loginForm');
     const loginStatus = document.getElementById('loginStatus');
     const logoutBtn = document.getElementById('logoutBtn');
@@ -1077,7 +1442,114 @@
     let selectedFiles = [];
     let isLocked = false;
     let pollTimer = null;
+    let lastStatusPayload = null;
+    let currentFilter = 'final';
+    let currentExecGranularity = 'daily';
+    let currentDetailFolder = null;
+    let savedHomeScrollY = 0;
+    let detailFetchNonce = 0;
 
+    function escHtml(s) {
+      return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    function shortPreview(s, maxLen) {
+      const clean = String(s || '').replace(/\s+/g, ' ').trim();
+      return clean.length > maxLen ? clean.slice(0, maxLen) + '...' : clean;
+    }
+
+    function formatExecDuration(sec) {
+      if (sec == null || !isFinite(sec) || sec <= 0) return '-';
+      const s = Math.round(Number(sec));
+      const h = Math.floor(s / 3600);
+      const m = Math.floor((s % 3600) / 60);
+      const r = s % 60;
+      if (h > 0) return h + ' jam ' + m + ' mnt';
+      if (m > 0) return m + ' mnt ' + r + ' dtk';
+      return r + ' dtk';
+    }
+
+    function formatRunDate(folder, isoStr) {
+      if (isoStr) {
+        const d = new Date(isoStr);
+        if (!isNaN(d.getTime())) {
+          const months = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+          const dd = String(d.getDate()).padStart(2, '0');
+          const hh = String(d.getHours()).padStart(2, '0');
+          const mm = String(d.getMinutes()).padStart(2, '0');
+          return dd + ' ' + months[d.getMonth()] + ' ' + d.getFullYear() + ' • ' + hh + ':' + mm + ' WIB';
+        }
+      }
+      return String(folder || '-');
+    }
+
+    function mediaUrl(relPath, bust) {
+      if (!relPath) return '';
+      return 'trigger.php?action=media&path=' + encodeURIComponent(relPath) + (bust ? ('&t=' + bust) : '');
+    }
+
+    function folderHref(folder) {
+      return '?folder=' + encodeURIComponent(folder);
+    }
+
+    function getFolderFromUrl() {
+      const sp = new URLSearchParams(window.location.search);
+      const fld = (sp.get('folder') || '').trim();
+      return fld || null;
+    }
+
+    /* ================= ROUTING ('/' vs '/?folder=...') ================= */
+    window.navigateToFolder = function (folder, ev) {
+      if (ev) {
+        if (ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey || ev.button === 1) return;
+        ev.preventDefault();
+      }
+      if (!folder) return;
+      if (!currentDetailFolder) {
+        savedHomeScrollY = window.scrollY || 0;
+      }
+      window.history.pushState({ folder }, '', folderHref(folder));
+      applyRoute(false);
+    };
+
+    window.navigateHome = function (ev) {
+      if (ev) ev.preventDefault();
+      window.history.pushState({}, '', window.location.pathname || './');
+      applyRoute(true);
+    };
+
+    window.addEventListener('popstate', () => {
+      applyRoute(true);
+    });
+
+    function applyRoute(restoreScroll) {
+      const target = getFolderFromUrl();
+      currentDetailFolder = target;
+      if (target) {
+        homeView.classList.add('hidden');
+        detailView.classList.remove('hidden');
+        window.scrollTo({ top: 0, behavior: 'instant' });
+        loadDetailFolder(target);
+      } else {
+        detailView.classList.add('hidden');
+        homeView.classList.remove('hidden');
+        if (restoreScroll) {
+          requestAnimationFrame(() => window.scrollTo(0, savedHomeScrollY || 0));
+        }
+      }
+      lucide.createIcons();
+    }
+
+    document.getElementById('backHomeBtn').addEventListener('click', (e) => window.navigateHome(e));
+    document.getElementById('detailRefreshBtn').addEventListener('click', () => {
+      if (currentDetailFolder) loadDetailFolder(currentDetailFolder, true);
+    });
+    document.getElementById('runningBannerLink').addEventListener('click', (e) => {
+      const fld = e.currentTarget.dataset.folder;
+      if (fld) window.navigateToFolder(fld, e);
+    });
+
+    /* ================= SESSION & AUTH ================= */
     function setFormLocked(locked) {
       isLocked = locked;
       modelSelectEl.disabled = locked;
@@ -1090,7 +1562,7 @@
       const banner = document.getElementById('runningBanner');
       if (locked) {
         banner.classList.remove('hidden');
-        submitBtn.innerHTML = '<i data-lucide="loader-2" class="spin" style="width:20px;height:20px;"></i> Berjalan...';
+        submitBtn.innerHTML = '<i data-lucide="loader-2" style="width:20px;height:20px;"></i> Berjalan...';
       } else {
         banner.classList.add('hidden');
         submitBtn.innerHTML = '<i data-lucide="play" style="width:20px;height:20px;"></i> Jalankan';
@@ -1104,12 +1576,8 @@
         const res = await fetch('trigger.php?action=draft');
         if (!res.ok) return;
         const data = await res.json();
-        if (data.model) {
-          modelSelectEl.value = data.model;
-        }
-        if (typeof data.custom_prompt === 'string') {
-          customPromptEl.value = data.custom_prompt;
-        }
+        if (data.model) modelSelectEl.value = data.model;
+        if (typeof data.custom_prompt === 'string') customPromptEl.value = data.custom_prompt;
         if (Array.isArray(data.image_urls)) {
           savedUrls = data.image_urls;
           renderPreviews();
@@ -1125,17 +1593,22 @@
       pollTimer = setInterval(fetchLiveStatus, 3000);
     }
 
+    async function enterApp() {
+      loginView.classList.add('hidden');
+      appView.classList.remove('hidden');
+      lucide.createIcons();
+      applyRoute(false);
+      await loadDraft();
+      loadSchedules();
+      startPolling();
+    }
+
     async function checkSession() {
       try {
         const res = await fetch('trigger.php?action=session');
         const data = await res.json();
         if (data.authenticated) {
-          loginView.classList.add('hidden');
-          appView.classList.remove('hidden');
-          lucide.createIcons();
-          await loadDraft();
-          loadSchedules();
-          startPolling();
+          await enterApp();
         }
       } catch (e) {
         console.error(e);
@@ -1155,12 +1628,7 @@
         });
         const data = await res.json();
         if (res.ok && data.ok) {
-          loginView.classList.add('hidden');
-          appView.classList.remove('hidden');
-          lucide.createIcons();
-          await loadDraft();
-          loadSchedules();
-          startPolling();
+          await enterApp();
         } else {
           throw new Error(data.error || 'Password salah');
         }
@@ -1176,10 +1644,8 @@
       location.reload();
     });
 
-    uploadBox.addEventListener('click', () => {
-      if (!isLocked) imageInput.click();
-    });
-
+    /* ================= UPLOAD REFERENCE IMAGES ================= */
+    uploadBox.addEventListener('click', () => { if (!isLocked) imageInput.click(); });
     imageInput.addEventListener('change', () => {
       const files = Array.from(imageInput.files || []);
       for (const f of files) {
@@ -1209,10 +1675,7 @@
           rm.type = 'button';
           rm.className = 'remove-img';
           rm.innerHTML = '&times;';
-          rm.onclick = () => {
-            savedUrls.splice(idx, 1);
-            renderPreviews();
-          };
+          rm.onclick = () => { savedUrls.splice(idx, 1); renderPreviews(); };
           item.appendChild(rm);
         }
         previewGrid.appendChild(item);
@@ -1229,16 +1692,14 @@
           rm.type = 'button';
           rm.className = 'remove-img';
           rm.innerHTML = '&times;';
-          rm.onclick = () => {
-            selectedFiles.splice(idx, 1);
-            renderPreviews();
-          };
+          rm.onclick = () => { selectedFiles.splice(idx, 1); renderPreviews(); };
           item.appendChild(rm);
         }
         previewGrid.appendChild(item);
       });
     }
 
+    /* ================= WORKFLOW MAP ================= */
     const WF_META = [
       { id: 'folder', tag: 'Step 1', title: 'Buat Folder Run', est: '~1 dtk' },
       { id: 'master', tag: 'Step 2', title: 'Master Agent', est: '~5 dtk' },
@@ -1247,320 +1708,13 @@
       { id: 'longterm', tag: 'Step 5', title: 'Debat Jangka Panjang', est: '~5 dtk' },
       { id: 'kalodata', tag: 'Paralel 6A', title: 'Scrape Kalodata', est: '~15 dtk' },
       { id: 'quota', tag: 'Paralel 6B', title: 'Cek Kuota Gemini', est: '~20 dtk' },
-      { id: 'plan', tag: 'Step 7', title: 'Plan & 3 Scene', est: '~15 dtk' },
+      { id: 'plan', tag: 'Step 7', title: 'Plan & Prompting Scene', est: '~15 dtk' },
       { id: 'draft', tag: 'Step 8', title: 'Gambar Draft', est: '~2-5 mnt' },
       { id: 'review_draft', tag: 'Audit 8B', title: 'Review Draft AI', est: '~10 dtk' },
-      { id: 'video', tag: 'Step 9', title: 'Video 3 Scene', est: '~5-10 mnt' },
+      { id: 'video', tag: 'Step 9', title: 'Video Dinamis (>30s)', est: '~5-15 mnt' },
       { id: 'review_video', tag: 'Audit 9B', title: 'Review Video AI', est: '~15 dtk' },
       { id: 'whatsapp', tag: 'Step 10', title: 'Kirim WhatsApp', est: '~5 dtk' }
     ];
-
-    function escHtml(s) {
-      return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-    }
-
-    function shortPreview(s, maxLen) {
-      const clean = String(s || '').replace(/\s+/g, ' ').trim();
-      return clean.length > maxLen ? clean.slice(0, maxLen) + '…' : clean;
-    }
-
-    const uiAccState = {
-      master: true,
-      agents: {},
-      summary: true,
-      matrix: false,
-      chart: true,
-      winner: true,
-      scenes: { s1: true }
-    };
-    let lastDebateData = null;
-    let lastHasChart = false;
-    let lastDebateHash = '';
-    let lastScenesData = null;
-    let lastScenesHash = '';
-
-    window.toggleAccItem = (group, key) => {
-      if (group === 'agents') {
-        uiAccState.agents[key] = !(uiAccState.agents[key] === true);
-        renderDebateLive(lastDebateData, lastHasChart, true);
-      } else if (group === 'scenes') {
-        uiAccState.scenes[key] = !(uiAccState.scenes[key] === true);
-        renderScenesLive(lastScenesData, true);
-      } else {
-        uiAccState[group] = !uiAccState[group];
-        renderDebateLive(lastDebateData, lastHasChart, true);
-      }
-    };
-
-    window.toggleAllDebate = (open) => {
-      uiAccState.master = open;
-      uiAccState.summary = open;
-      uiAccState.matrix = open;
-      uiAccState.chart = open;
-      uiAccState.winner = open;
-      if (lastDebateData && Array.isArray(lastDebateData.category_agents)) {
-        lastDebateData.category_agents.forEach((a) => {
-          uiAccState.agents[String(a.agent_index)] = open;
-        });
-      }
-      renderDebateLive(lastDebateData, lastHasChart, true);
-    };
-
-    window.toggleAllScenes = (open) => {
-      ['draft', 's1', 's2', 's3', 'caption', 'vo'].forEach((k) => {
-        uiAccState.scenes[k] = open;
-      });
-      renderScenesLive(lastScenesData, true);
-    };
-
-    window.copySceneText = async (ev, key, btnEl) => {
-      ev.stopPropagation();
-      if (!lastScenesData) return;
-      const map = {
-        draft: lastScenesData.draft_image_prompt,
-        s1: lastScenesData.scene_1_prompt,
-        s2: lastScenesData.scene_2_prompt,
-        s3: lastScenesData.scene_3_prompt,
-        caption: lastScenesData.promo_caption,
-        vo: lastScenesData.voiceover_script
-      };
-      const txt = map[key] || '';
-      if (!txt) return;
-      try {
-        await navigator.clipboard.writeText(txt);
-        const old = btnEl.textContent;
-        btnEl.textContent = '✓ Tersalin';
-        setTimeout(() => { btnEl.textContent = old; }, 1400);
-      } catch (_) {}
-    };
-
-    function buildAccCard({ group, key, isOpen, isWinner, badgeHtml, titleHtml, subHtml, previewHtml, extraRightHtml, bodyHtml }) {
-      const cls = 'acc-card' + (isOpen ? ' is-open' : '') + (isWinner ? ' is-winner' : '');
-      const fn = key ? "toggleAccItem('" + group + "','" + key + "')" : "toggleAccItem('" + group + "','')";
-      return '<div class="' + cls + '">' +
-        '<div role="button" tabindex="0" class="acc-head" aria-expanded="' + (isOpen ? 'true' : 'false') + '" onclick="' + fn + '" onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();' + fn + ';}">' +
-        '<div class="acc-head-main">' +
-        '<div class="acc-title-row">' + (badgeHtml || '') + '<span>' + titleHtml + '</span></div>' +
-        (subHtml ? '<div class="acc-sub">' + subHtml + '</div>' : '') +
-        (previewHtml ? '<div class="acc-preview-chips">' + previewHtml + '</div>' : '') +
-        '</div>' +
-        '<div class="acc-right">' + (extraRightHtml || '') + '<span class="acc-chevron" aria-hidden="true">&#9662;</span></div>' +
-        '</div>' +
-        '<div class="acc-body">' + bodyHtml + '</div>' +
-      '</div>';
-    }
-
-    function renderDebateLive(debate, hasChart, force) {
-      lastDebateData = debate;
-      lastHasChart = !!hasChart;
-      const box = document.getElementById('debateContainer');
-      const badge = document.getElementById('debateBadge');
-      if (!debate || (!debate.master && !(debate.category_agents || []).length)) {
-        if (lastDebateHash !== 'empty' || force) {
-          lastDebateHash = 'empty';
-          badge.textContent = 'Menunggu sesi';
-          badge.className = 'badge';
-          box.innerHTML = '<div class="debate-box">Belum ada sesi perdebatan aktif. Klik <strong>Jalankan</strong> untuk memulai debat agent.</div>';
-        }
-        return;
-      }
-      const nextHash = JSON.stringify({ d: debate, c: !!hasChart });
-      if (!force && nextHash === lastDebateHash) {
-        return;
-      }
-      lastDebateHash = nextHash;
-
-      const blocks = [];
-      if (debate.master) {
-        const cats = (debate.master.categories || []).map((c) => '<span class="mini-pill">' + c.index + '. ' + escHtml(c.category) + '</span>').join('');
-        const avoided = (debate.master.avoided_products || []).length;
-        const mTag = debate.master.model_used ? escHtml(debate.master.model_used) : '';
-        blocks.push(buildAccCard({
-          group: 'master',
-          isOpen: uiAccState.master,
-          badgeHtml: '<span class="tag-pill">Master</span>',
-          titleHtml: 'Analisis Tren &amp; Arahan 5 Kategori',
-          subHtml: 'Riwayat dihindari: ' + avoided + (mTag ? ' &bull; ' + mTag : '') + ' &bull; ' + escHtml(shortPreview(debate.master.trend_analysis, 110)),
-          previewHtml: cats,
-          bodyHtml:
-            '<div style="font-size:0.88rem;line-height:1.6;margin-bottom:10px;">' + escHtml(debate.master.trend_analysis) + '</div>' +
-            '<div style="display:grid;gap:6px;">' +
-            (debate.master.categories || []).map((c) =>
-              '<div class="prod-card" style="margin:0;padding:9px 12px;">' +
-              '<strong>' + c.index + '. ' + escHtml(c.category) + '</strong>' +
-              '<div style="font-size:0.79rem;color:var(--choco-muted);margin-top:2px;">' + escHtml(c.focus) + '</div></div>'
-            ).join('') +
-            '</div>'
-        }));
-      }
-
-      if (Array.isArray(debate.category_agents) && debate.category_agents.length > 0) {
-        const cards = debate.category_agents.map((a) => {
-          const aKey = String(a.agent_index);
-          const isOpen = uiAccState.agents[aKey] === true;
-          const verTag = a.goal_verified === true ? '<span class="tag-pill ok">✓ Valid</span>' : (a.goal_verified === false ? '<span class="tag-pill soft">↻ Fallback</span>' : '');
-          const list = Array.isArray(a.products) && a.products.length > 0 ? a.products : [{ product_name: a.candidate_product, total_score: a.confidence_score }];
-          const previewHtml = list.map((p, idx) =>
-            '<span class="mini-pill" style="width:100%;justify-content:space-between;border-radius:10px;padding:5px 10px;">' +
-            '<span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">#' + (idx + 1) + ' ' + escHtml(shortPreview(p.product_name, 28)) +
-            (p.shop_name ? ' &bull; ' + escHtml(shortPreview(p.shop_name, 16)) : '') + '</span>' +
-            '<span class="score-num" style="flex-shrink:0;">' + (p.total_score || '-') + '</span></span>'
-          ).join('');
-
-          const prodsBody = list.map((p, i) =>
-            '<div class="prod-card">' +
-            '<div class="prod-head">' +
-            '<div class="prod-title">' + (i + 1) + '. ' + escHtml(p.product_name) + '</div>' +
-            '<span class="prod-score-badge">Skor ' + (p.total_score || '-') + ' (LT ' + (p.longterm_score || '-') + ')</span>' +
-            '</div>' +
-            (p.shop_name ? '<div class="prod-shop-row"><span class="mini-pill">🏬 ' + escHtml(p.shop_name) + '</span>' + (p.seller_identity ? '<span class="mini-pill">' + escHtml(p.seller_identity) + '</span>' : '') + (p.seller_origin ? '<span class="mini-pill">📍 ' + escHtml(p.seller_origin) + '</span>' : '') + '</div>' : '') +
-            (p.product_details ? '<div class="prod-detail-txt"><strong>Detail:</strong> ' + escHtml(p.product_details) + '</div>' : '') +
-            (p.longterm_trend ? '<div class="prod-trend-txt"><strong>Tren Jangka Panjang:</strong> ' + escHtml(p.longterm_trend) + '</div>' : '') +
-            '</div>'
-          ).join('');
-
-          return buildAccCard({
-            group: 'agents',
-            key: aKey,
-            isOpen,
-            badgeHtml: '<span class="tag-pill">Agent #' + a.agent_index + '</span>' + verTag,
-            titleHtml: escHtml(a.category),
-            subHtml: (a.model_used ? escHtml(a.model_used) + ' &bull; ' : '') + list.length + ' kandidat produk' + (a.timestamp ? ' &bull; ' + escHtml(a.timestamp) : ''),
-            previewHtml: isOpen ? '' : previewHtml,
-            bodyHtml:
-              prodsBody +
-              '<div class="arg-box"><strong>Pro:</strong> ' + escHtml(a.argument_pro) + '</div>' +
-              '<div class="arg-box" style="color:var(--choco-muted);"><strong>Kontra:</strong> ' + escHtml(a.argument_con) + '</div>'
-          });
-        }).join('');
-        blocks.push('<div class="debate-grid">' + cards + '</div>');
-      }
-
-      if (debate.summary) {
-        const finCount = Array.isArray(debate.summary.top_3_finalists) ? debate.summary.top_3_finalists.length : 0;
-        blocks.push(buildAccCard({
-          group: 'summary',
-          isOpen: uiAccState.summary,
-          badgeHtml: '<span class="tag-pill soft">Perangkum</span>',
-          titleHtml: 'Rangkuman Debat 1 (10 Produk &rarr; ' + (finCount || 3) + ' Finalis)',
-          subHtml: escHtml(shortPreview(debate.summary.summary_text, 120)),
-          bodyHtml: '<div style="font-size:0.88rem;line-height:1.6;">' + escHtml(debate.summary.summary_text) + '</div>'
-        }));
-      }
-
-      const matrix = debate.decision_matrix || debate.all_10_products || [];
-      if (Array.isArray(matrix) && matrix.length > 0) {
-        const winName = ((debate.final_decision || {}).selected_product || '').toLowerCase();
-        const bars = matrix.map((p) => {
-          const tot = Math.min(100, Math.max(0, Number(p.total_score || 0)));
-          const isWin = winName && String(p.product_name || '').toLowerCase().includes(winName);
-          return '<div style="margin-bottom:8px;">' +
-            '<div style="display:flex;justify-content:space-between;font-size:0.81rem;font-weight:600;margin-bottom:3px;gap:8px;">' +
-            '<span>A' + (p.agent_index || '?') + ' &bull; ' + escHtml(p.product_name) + (isWin ? ' 🏆' : '') + '</span>' +
-            '<span style="font-variant-numeric:tabular-nums;">' + tot + '/100</span></div>' +
-            '<div style="height:9px;border-radius:999px;background:var(--cream-card);border:1px solid var(--cream-border);overflow:hidden;">' +
-            '<div style="height:100%;width:' + tot + '%;background:' + (isWin ? '#166534' : '#6D4C41') + ';transition:width 0.4s;"></div></div></div>';
-        }).join('');
-        const rows = matrix.map((p) =>
-          '<tr style="border-bottom:1px solid var(--cream-border);">' +
-          '<td style="padding:8px 8px;">A' + (p.agent_index || '?') + '</td>' +
-          '<td style="padding:8px 8px;"><div style="font-weight:600;">' + escHtml(p.product_name) + '</div>' + (p.shop_name ? '<div style="font-size:0.74rem;color:var(--choco-muted);">' + escHtml(p.shop_name) + (p.seller_origin ? ' (' + escHtml(p.seller_origin) + ')' : '') + '</div>' : '') + '</td>' +
-          '<td style="padding:8px 8px;font-variant-numeric:tabular-nums;">' + (p.trend_score || '-') + '</td>' +
-          '<td style="padding:8px 8px;font-variant-numeric:tabular-nums;">' + (p.longterm_score || '-') + '</td>' +
-          '<td style="padding:8px 8px;font-variant-numeric:tabular-nums;">' + (p.margin_score || '-') + '</td>' +
-          '<td style="padding:8px 8px;font-variant-numeric:tabular-nums;">' + (p.viral_score || '-') + '</td>' +
-          '<td style="padding:8px 8px;font-weight:700;font-variant-numeric:tabular-nums;">' + (p.total_score || '-') + '</td></tr>'
-        ).join('');
-        blocks.push(buildAccCard({
-          group: 'matrix',
-          isOpen: uiAccState.matrix,
-          badgeHtml: '<span class="tag-pill soft">Matriks ' + matrix.length + '</span>',
-          titleHtml: 'Grafik Skor &amp; Matriks Evaluasi 10 Kandidat',
-          subHtml: 'Klik untuk lihat skor perbandingan Tren, Longterm, Margin &amp; Viralitas seluruh kandidat',
-          bodyHtml:
-            bars +
-            '<div class="matrix-scroll">' +
-            '<table style="width:100%;border-collapse:collapse;font-size:0.81rem;text-align:left;min-width:540px;">' +
-            '<thead><tr style="border-bottom:2px solid var(--cream-border);color:var(--choco-muted);background:var(--cream-soft);">' +
-            '<th style="padding:8px;">Agent</th><th style="padding:8px;">Produk &amp; Toko</th><th style="padding:8px;">Tren</th><th style="padding:8px;">Longterm</th><th style="padding:8px;">Margin</th><th style="padding:8px;">Viral</th><th style="padding:8px;">Total</th></tr></thead>' +
-            '<tbody>' + rows + '</tbody></table></div>'
-        }));
-      }
-
-      if (hasChart) {
-        blocks.push(buildAccCard({
-          group: 'chart',
-          isOpen: uiAccState.chart,
-          badgeHtml: '<span class="tag-pill soft">Chart PNG</span>',
-          titleHtml: 'Gambar Grafik Keputusan (Terkirim ke WAHA)',
-          subHtml: 'Visualisasi decision_chart.png perbandingan 10 kandidat',
-          bodyHtml: '<img src="trigger.php?action=media&type=chart&t=' + Math.floor(Date.now() / 15000) + '" style="width:100%;max-width:780px;border-radius:12px;border:1.5px solid var(--cream-border);display:block;" alt="Grafik Matriks 10 Produk" />'
-        }));
-      }
-
-      if (debate.longterm_debate || debate.final_decision) {
-        const fd = debate.final_decision || {};
-        const lt = debate.longterm_debate || {};
-        blocks.push(buildAccCard({
-          group: 'winner',
-          isOpen: uiAccState.winner,
-          isWinner: true,
-          badgeHtml: '<span class="tag-pill ok">🏆 Pemenang • ' + (fd.accuracy_score || '-') + '%</span>',
-          titleHtml: escHtml(fd.selected_product || '-'),
-          subHtml: escHtml(fd.category || '') + (fd.shop_name ? ' &bull; ' + escHtml(fd.shop_name) + (fd.seller_origin ? ' (' + escHtml(fd.seller_origin) + ')' : '') : ''),
-          bodyHtml:
-            (fd.shop_name ? '<div style="font-size:0.86rem;margin-bottom:6px;"><strong>Toko &amp; Identitas Penjual:</strong> ' + escHtml(fd.shop_name) + (fd.seller_identity ? ' (' + escHtml(fd.seller_identity) + ')' : '') + (fd.seller_origin ? ' &bull; ' + escHtml(fd.seller_origin) : '') + '</div>' : '') +
-            (fd.product_details ? '<div style="font-size:0.86rem;margin-bottom:6px;"><strong>Detail Lengkap Produk:</strong> ' + escHtml(fd.product_details) + '</div>' : '') +
-            '<div style="font-size:0.86rem;margin-bottom:5px;"><strong>Pro Jangka Panjang:</strong> ' + escHtml(lt.pro_longterm_argument) + '</div>' +
-            '<div style="font-size:0.86rem;margin-bottom:5px;"><strong>Mitigasi Risiko:</strong> ' + escHtml(lt.counter_longterm_argument) + '</div>' +
-            (lt.planning_analysis ? '<div style="font-size:0.86rem;margin-bottom:5px;"><strong>Analisis Perencanaan:</strong> ' + escHtml(lt.planning_analysis) + '</div>' : '') +
-            '<div style="font-size:0.86rem;"><strong>Alasan Final:</strong> ' + escHtml(fd.reason) + '</div>'
-        }));
-        badge.textContent = 'Keputusan Final Siap';
-        badge.className = 'badge running';
-      } else {
-        badge.textContent = 'Sedang Berdebat (' + ((debate.category_agents || []).length) + '/5 Agent)';
-        badge.className = 'badge running';
-      }
-      box.innerHTML = blocks.join('');
-    }
-
-    function renderScenesLive(scenes, force) {
-      lastScenesData = scenes;
-      const scenesBox = document.getElementById('scenesBox');
-      if (!scenes || (!scenes.scene_1_prompt && !scenes.draft_image_prompt)) {
-        if (lastScenesHash !== 'empty' || force) {
-          lastScenesHash = 'empty';
-          scenesBox.innerHTML = '<div class="debate-box" style="color:var(--choco-muted);">Pecahan prompt 3 scene akan muncul di sini setelah agent menyusun <code>scenes.json</code>.</div>';
-        }
-        return;
-      }
-      const nextHash = JSON.stringify(scenes);
-      if (!force && nextHash === lastScenesHash) {
-        return;
-      }
-      lastScenesHash = nextHash;
-
-      const items = [
-        ['draft', 'DRAFT', 'Prompt Gambar Draft (9:16)', scenes.draft_image_prompt],
-        ['s1', 'SCENE 1', 'Opening & Pengenalan Produk', scenes.scene_1_prompt],
-        ['s2', 'SCENE 2', 'Close-Up Demo & Detail Produk', scenes.scene_2_prompt],
-        ['s3', 'SCENE 3', 'Closing & Ajakan Pembelian', scenes.scene_3_prompt],
-        ['caption', 'CAPTION', 'Caption Promosi & Info Toko', scenes.promo_caption],
-        ['vo', 'VOICEOVER', 'Naskah Voiceover Lengkap', scenes.voiceover_script]
-      ].filter((x) => x[3]);
-
-      scenesBox.innerHTML = items.map(([k, tag, title, text]) => buildAccCard({
-        group: 'scenes',
-        key: k,
-        isOpen: uiAccState.scenes[k] === true,
-        badgeHtml: '<span class="tag-pill' + (k === 'caption' || k === 'vo' ? ' ok' : (k === 'draft' ? ' soft' : '')) + '">' + tag + '</span>',
-        titleHtml: title,
-        subHtml: uiAccState.scenes[k] ? '' : escHtml(shortPreview(text, 92)),
-        extraRightHtml: '<button type="button" class="btn-chip" style="min-height:28px;padding:3px 9px;font-size:0.74rem;" onclick="copySceneText(event,\'' + k + '\',this)">Salin</button>',
-        bodyHtml: '<div class="scene-pre">' + escHtml(text) + '</div>'
-      })).join('');
-    }
 
     function renderWorkflowMap(stepsObj, planData) {
       const wfGrid = document.getElementById('wfGrid');
@@ -1589,6 +1743,283 @@
     }
     renderWorkflowMap({}, null);
 
+    /* ================= HOME TOP PRODUCT CARDS ================= */
+    let lastProductCardsKey = '';
+    window.setProductFilter = function (mode) {
+      currentFilter = mode === 'all' ? 'all' : 'final';
+      document.getElementById('filterFinalBtn').classList.toggle('is-active', currentFilter === 'final');
+      document.getElementById('filterAllBtn').classList.toggle('is-active', currentFilter === 'all');
+      lastProductCardsKey = '';
+      if (lastStatusPayload) renderProductCards(lastStatusPayload);
+    };
+
+    function renderProductCards(data) {
+      const grid = document.getElementById('finalVideosGrid');
+      const badge = document.getElementById('finalVideosBadge');
+      if (!grid) return;
+
+      const folders = Array.isArray(data.folders) ? data.folders : [];
+      const activeBase = data.latest_dir ? String(data.latest_dir).split('/').pop() : '';
+      const isRunning = data.status === 'running';
+
+      const sourceList = currentFilter === 'all'
+        ? folders
+        : folders.filter((f) => f.has_video || (isRunning && f.folder === activeBase));
+
+      const finalCount = folders.filter((f) => f.has_video).length;
+      document.getElementById('filterFinalBtn').textContent = 'Video Selesai (' + finalCount + ')';
+      document.getElementById('filterAllBtn').textContent = 'Semua Run (' + folders.length + ')';
+      if (badge) badge.textContent = sourceList.length + ' Produk';
+
+      const key = JSON.stringify({
+        mode: currentFilter,
+        isRunning,
+        activeBase,
+        items: sourceList.map((f) => [f.folder, f.product_name, f.image_path, f.has_video, f.exec_duration_sec, f.review_video])
+      });
+      if (key === lastProductCardsKey) return;
+      lastProductCardsKey = key;
+
+      if (sourceList.length === 0) {
+        grid.innerHTML = '<div style="padding:24px;border-radius:16px;background:var(--cream-soft);border:1.5px solid var(--cream-border);color:var(--choco-muted);font-size:0.98rem;">Belum ada produk dengan video final selesai. Klik <strong>Semua Run</strong> untuk melihat riwayat proses.</div>';
+        return;
+      }
+
+      grid.innerHTML = sourceList.map((fld) => {
+        const runningThis = isRunning && fld.folder === activeBase;
+        let statusPill = '';
+        if (runningThis && !fld.has_video) {
+          statusPill = '<span class="tag-pill warn">Live Berjalan</span>';
+        } else if (fld.has_video) {
+          statusPill = '<span class="tag-pill ok">Video Siap</span>';
+        } else if (fld.has_draft) {
+          statusPill = '<span class="tag-pill soft">Draft / Terhenti</span>';
+        } else {
+          statusPill = '<span class="tag-pill soft">Arsip</span>';
+        }
+
+        let revPill = '';
+        const rv = fld.review_video;
+        if (rv && typeof rv.passed === 'boolean') {
+          const sc = rv.score != null ? (' ' + Math.round(rv.score) + '/100') : '';
+          revPill = '<span class="tag-pill ' + (rv.passed ? 'ok' : 'err') + '">' + (rv.passed ? 'QA' : 'Ditolak') + sc + '</span>';
+        }
+
+        const imgUrl = fld.image_path ? mediaUrl(fld.image_path) : '';
+        const thumbHtml = imgUrl
+          ? '<img class="product-thumb-img" loading="lazy" src="' + imgUrl + '" alt="' + escHtml(fld.product_name) + '" onerror="this.style.display=\'none\';this.nextElementSibling.classList.remove(\'hidden\');" />' +
+            '<div class="product-thumb-fallback hidden"><i data-lucide="image-off" style="width:28px;height:28px;"></i><span>Gambar tidak tersedia</span></div>'
+          : '<div class="product-thumb-fallback"><i data-lucide="package" style="width:32px;height:32px;"></i><span>Menunggu Gambar Produk</span></div>';
+
+        const durLabel = fld.exec_duration_sec ? formatExecDuration(fld.exec_duration_sec) : (runningThis ? 'Proses...' : '-');
+        const vidLen = fld.video_duration_sec ? (Number(fld.video_duration_sec).toFixed(1) + ' dtk') : '';
+        const scCnt = fld.scene_count ? (fld.scene_count + ' Scene') : '';
+
+        return '<a class="product-card" href="' + folderHref(fld.folder) + '" onclick="navigateToFolder(\'' + escHtml(fld.folder) + '\', event)">' +
+          '<div class="product-thumb-wrap">' +
+            thumbHtml +
+            '<div class="product-thumb-top">' + statusPill + revPill + '</div>' +
+          '</div>' +
+          '<div class="product-card-body">' +
+            '<div class="product-cat-row">' +
+              '<span>' + escHtml(fld.category || 'Produk Pilihan') + '</span>' +
+              '<span>' + escHtml(formatRunDate(fld.folder, fld.started_at)) + '</span>' +
+            '</div>' +
+            '<h3 class="product-name">' + escHtml(fld.product_name || fld.folder) + '</h3>' +
+            '<div class="product-shop">' + (fld.shop ? ('Toko: ' + escHtml(fld.shop) + (fld.seller_origin ? ' (' + escHtml(fld.seller_origin) + ')' : '')) : escHtml(fld.folder)) + '</div>' +
+            '<div class="product-meta-row">' +
+              '<span class="meta-chip">⏱ ' + escHtml(durLabel) + '</span>' +
+              (vidLen ? '<span class="meta-chip">🎬 ' + escHtml(vidLen) + '</span>' : '') +
+              (scCnt ? '<span class="meta-chip">' + escHtml(scCnt) + '</span>' : '') +
+            '</div>' +
+          '</div>' +
+          '<div class="product-card-cta">' +
+            '<span>Lihat Detail Lengkap &amp; Video</span>' +
+            '<span aria-hidden="true">&rarr;</span>' +
+          '</div>' +
+        '</a>';
+      }).join('');
+      lucide.createIcons();
+    }
+
+    /* ================= HOME BOTTOM EXECUTION ANALYTICS CHART ================= */
+    let lastExecChartKey = '';
+    window.setExecGranularity = function (mode) {
+      currentExecGranularity = ['daily', 'weekly', 'monthly'].includes(mode) ? mode : 'daily';
+      document.getElementById('tabExecDaily').classList.toggle('is-active', currentExecGranularity === 'daily');
+      document.getElementById('tabExecWeekly').classList.toggle('is-active', currentExecGranularity === 'weekly');
+      document.getElementById('tabExecMonthly').classList.toggle('is-active', currentExecGranularity === 'monthly');
+      lastExecChartKey = '';
+      if (lastStatusPayload) renderExecutionAnalytics(lastStatusPayload.execution_stats);
+    };
+
+    function renderExecutionAnalytics(stats) {
+      const kpiGrid = document.getElementById('execKpiGrid');
+      const chartBox = document.getElementById('execChartContainer');
+      const chartTitle = document.getElementById('execChartTitle');
+      const periodAvgRow = document.getElementById('execPeriodAvgRow');
+      const runsList = document.getElementById('execRunsList');
+      if (!kpiGrid || !chartBox) return;
+
+      const s = stats || {};
+      const runs = Array.isArray(s.runs) ? s.runs : [];
+      const daily = Array.isArray(s.daily) ? s.daily : [];
+      const weekly = Array.isArray(s.weekly) ? s.weekly : [];
+      const monthly = Array.isArray(s.monthly) ? s.monthly : [];
+
+      const key = JSON.stringify({ g: currentExecGranularity, s });
+      if (key === lastExecChartKey) return;
+      lastExecChartKey = key;
+
+      const latestRun = runs.length ? runs[runs.length - 1] : null;
+      const fastestRun = runs.length ? runs.reduce((a, b) => (a.duration_sec <= b.duration_sec ? a : b)) : null;
+
+      kpiGrid.innerHTML =
+        '<div class="kpi-box">' +
+          '<div class="kpi-label">Total Video Selesai</div>' +
+          '<div class="kpi-value">' + (s.total_videos || 0) + ' Video</div>' +
+          '<div class="kpi-sub">Tercatat waktu eksekusi</div>' +
+        '</div>' +
+        '<div class="kpi-box">' +
+          '<div class="kpi-label">Rata-Rata Keseluruhan</div>' +
+          '<div class="kpi-value">' + formatExecDuration(s.avg_duration_sec) + '</div>' +
+          '<div class="kpi-sub">Mulai hingga video selesai</div>' +
+        '</div>' +
+        '<div class="kpi-box">' +
+          '<div class="kpi-label">Rekor Tercepat</div>' +
+          '<div class="kpi-value" style="color:var(--ok-text);">' + formatExecDuration(s.min_duration_sec) + '</div>' +
+          '<div class="kpi-sub">' + escHtml(fastestRun ? fastestRun.product_name : '-') + '</div>' +
+        '</div>' +
+        '<div class="kpi-box">' +
+          '<div class="kpi-label">Video Terakhir</div>' +
+          '<div class="kpi-value">' + formatExecDuration(s.latest_duration_sec) + '</div>' +
+          '<div class="kpi-sub">' + escHtml(latestRun ? latestRun.product_name : '-') + '</div>' +
+        '</div>';
+
+      if (runs.length === 0) {
+        chartBox.innerHTML = '<div style="padding:28px;text-align:center;color:var(--choco-muted);">Belum ada data durasi video selesai yang tercatat.</div>';
+        periodAvgRow.innerHTML = '';
+        runsList.innerHTML = '';
+        return;
+      }
+
+      // Build series based on granularity
+      let points = [];
+      let avgSecRef = s.avg_duration_sec || 0;
+      if (currentExecGranularity === 'daily') {
+        chartTitle.textContent = 'Durasi Eksekusi Masing-Masing Video & Rata-Rata Harian (Menit)';
+        points = runs.map((r) => ({
+          label: r.date_label + ' ' + r.time_label,
+          sub: shortPreview(r.product_name, 16),
+          minutes: Number((r.duration_sec / 60).toFixed(1)),
+          sec: r.duration_sec,
+          folder: r.folder,
+          tooltip: r.product_name + ' (' + formatExecDuration(r.duration_sec) + ')'
+        }));
+      } else if (currentExecGranularity === 'weekly') {
+        chartTitle.textContent = 'Rata-Rata Waktu Eksekusi per Minggu (Menit)';
+        points = weekly.map((w) => ({
+          label: w.label,
+          sub: w.count + ' video',
+          minutes: w.avg_min,
+          sec: w.avg_sec,
+          folder: null,
+          tooltip: w.label + ': rata-rata ' + formatExecDuration(w.avg_sec) + ' (' + w.count + ' video)'
+        }));
+      } else {
+        chartTitle.textContent = 'Rata-Rata Waktu Eksekusi per Bulan (Menit)';
+        points = monthly.map((m) => ({
+          label: m.label,
+          sub: m.count + ' video',
+          minutes: m.avg_min,
+          sec: m.avg_sec,
+          folder: null,
+          tooltip: m.label + ': rata-rata ' + formatExecDuration(m.avg_sec) + ' (' + m.count + ' video)'
+        }));
+      }
+
+      const maxMin = Math.max(30, Math.ceil(Math.max(...points.map((p) => p.minutes)) * 1.18));
+      const minPointSec = Math.min(...points.map((p) => p.sec));
+      const avgMinRef = Number((avgSecRef / 60).toFixed(1));
+
+      const padL = 52;
+      const padR = 20;
+      const padT = 36;
+      const padB = 64;
+      const plotH = 190;
+      const stepW = points.length <= 5 ? Math.max(106, Math.floor(460 / Math.max(points.length, 1))) : 100;
+      const svgW = Math.max(360, padL + padR + points.length * stepW);
+      const svgH = padT + plotH + padB;
+      const barW = Math.min(54, Math.max(34, stepW - 36));
+      const minPxStyle = points.length > 5 ? ('min-width:' + (points.length * 88) + 'px;') : '';
+
+      // Grid Y ticks (4 steps)
+      const gridLines = [0, 0.25, 0.5, 0.75, 1].map((t) => {
+        const val = Math.round(maxMin * t);
+        const y = padT + plotH - plotH * t;
+        return '<line x1="' + padL + '" y1="' + y.toFixed(1) + '" x2="' + (svgW - padR) + '" y2="' + y.toFixed(1) + '" stroke="#DDD0BE" stroke-dasharray="4 4" stroke-width="1" />' +
+          '<text x="' + (padL - 10) + '" y="' + (y + 4).toFixed(1) + '" text-anchor="end" font-size="12" font-weight="700" fill="#6C5348">' + val + 'm</text>';
+      }).join('');
+
+      const avgY = padT + plotH - Math.min(1, avgMinRef / maxMin) * plotH;
+      const avgLine = '<line x1="' + padL + '" y1="' + avgY.toFixed(1) + '" x2="' + (svgW - padR) + '" y2="' + avgY.toFixed(1) + '" stroke="#B86B2B" stroke-width="2.5" stroke-dasharray="7 5" />' +
+        '<rect x="' + (svgW - padR - 142) + '" y="' + Math.max(4, avgY - 22).toFixed(1) + '" width="140" height="20" rx="6" fill="#FFF6E5" stroke="#B86B2B" stroke-width="1" />' +
+        '<text x="' + (svgW - padR - 72) + '" y="' + Math.max(18, avgY - 8).toFixed(1) + '" text-anchor="middle" font-size="11" font-weight="800" fill="#7A4B08">Rata-rata ' + avgMinRef + 'm</text>';
+
+      const barsSvg = points.map((p, idx) => {
+        const cx = padL + idx * stepW + stepW / 2;
+        const bx = cx - barW / 2;
+        const bh = Math.max(10, (p.minutes / maxMin) * plotH);
+        const by = padT + plotH - bh;
+        const isFastest = p.sec === minPointSec && points.length > 1;
+        const fill = isFastest ? '#166534' : '#4E342E';
+        const clickAttr = p.folder
+          ? (' style="cursor:pointer;" onclick="navigateToFolder(\'' + escHtml(p.folder) + '\', event)"')
+          : '';
+        return '<g' + clickAttr + '>' +
+          '<title>' + escHtml(p.tooltip) + '</title>' +
+          '<rect x="' + bx.toFixed(1) + '" y="' + by.toFixed(1) + '" width="' + barW + '" height="' + bh.toFixed(1) + '" rx="10" fill="' + fill + '" />' +
+          '<text x="' + cx.toFixed(1) + '" y="' + (by - 8).toFixed(1) + '" text-anchor="middle" font-size="13" font-weight="800" fill="#23140E">' + p.minutes + 'm</text>' +
+          '<text x="' + cx.toFixed(1) + '" y="' + (padT + plotH + 22) + '" text-anchor="middle" font-size="12" font-weight="800" fill="#23140E">' + escHtml(p.label) + '</text>' +
+          '<text x="' + cx.toFixed(1) + '" y="' + (padT + plotH + 40) + '" text-anchor="middle" font-size="11" font-weight="600" fill="#6C5348">' + escHtml(p.sub) + '</text>' +
+        '</g>';
+      }).join('');
+
+      chartBox.innerHTML = '<svg width="100%" viewBox="0 0 ' + svgW + ' ' + svgH + '" style="' + minPxStyle + 'height:auto;display:block;" role="img" aria-label="Grafik durasi eksekusi video">' +
+        gridLines + barsSvg + avgLine +
+      '</svg>';
+
+      // Period averages pills (Harian / Mingguan / Bulanan ringkas)
+      const pillSections = [];
+      const activeAgg = currentExecGranularity === 'weekly' ? weekly : (currentExecGranularity === 'monthly' ? monthly : daily);
+      const aggTitle = currentExecGranularity === 'weekly' ? 'Rata-rata Mingguan:' : (currentExecGranularity === 'monthly' ? 'Rata-rata Bulanan:' : 'Rata-rata Harian:');
+      if (activeAgg.length > 0) {
+        pillSections.push('<span style="font-weight:800;color:var(--choco-dark);display:inline-flex;align-items:center;">' + aggTitle + '</span>');
+        activeAgg.forEach((b) => {
+          pillSections.push('<span class="meta-chip" style="padding:8px 14px;font-size:0.9rem;">' + escHtml(b.label) + ': <strong>' + formatExecDuration(b.avg_sec) + '</strong> (' + b.count + ' video)</span>');
+        });
+      }
+      periodAvgRow.innerHTML = pillSections.join('');
+
+      // Run breakdown rows (newest first for easy mobile tap)
+      const runsNewest = runs.slice().reverse();
+      runsList.innerHTML = runsNewest.map((r) => {
+        const qaTxt = r.passed === true ? ('Lolos ' + Math.round(r.score || 0)) : (r.passed === false ? 'Ditolak' : '');
+        return '<a class="exec-run-row" href="' + folderHref(r.folder) + '" onclick="navigateToFolder(\'' + escHtml(r.folder) + '\', event)">' +
+          '<div style="min-width:0;flex:1 1 240px;">' +
+            '<div style="font-weight:800;font-size:1rem;color:var(--choco-dark);line-height:1.35;">' + escHtml(r.product_name) + '</div>' +
+            '<div style="font-size:0.86rem;color:var(--choco-muted);margin-top:2px;">' + escHtml(r.date_label + ' • ' + r.time_label + ' WIB') + (r.scene_count ? ' • ' + r.scene_count + ' Scene' : '') + (qaTxt ? ' • ' + qaTxt : '') + '</div>' +
+          '</div>' +
+          '<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">' +
+            '<span class="tag-pill soft" style="font-size:0.88rem;padding:6px 12px;">⏱ ' + escHtml(formatExecDuration(r.duration_sec)) + '</span>' +
+            (r.video_duration_sec ? '<span class="tag-pill ok" style="font-size:0.84rem;">🎬 ' + Number(r.video_duration_sec).toFixed(1) + 's</span>' : '') +
+            '<span style="font-weight:800;color:var(--choco-main);font-size:0.92rem;">Detail &rarr;</span>' +
+          '</div>' +
+        '</a>';
+      }).join('');
+    }
+
+    /* ================= HOME LIVE POLLING ================= */
     async function fetchLiveStatus() {
       try {
         const res = await fetch('trigger.php?action=status');
@@ -1600,20 +2031,29 @@
         if (!res.ok || data.ok === false || !data.status) {
           throw new Error('Server offline');
         }
+        lastStatusPayload = data;
         const st = data.status;
         agentBadge.textContent = st;
         agentBadge.className = 'badge ' + (st === 'running' ? 'running' : '');
         setFormLocked(st === 'running');
-        const bannerTextEl = document.querySelector('#runningBanner span');
+
+        const activeBase = data.latest_dir ? String(data.latest_dir).split('/').pop() : '';
+        const bannerTextEl = document.getElementById('runningBannerText');
+        const bannerLinkEl = document.getElementById('runningBannerLink');
         if (bannerTextEl) {
           bannerTextEl.textContent = data.retry_info
             ? ('Otomasi berjalan • ' + data.retry_info)
             : 'Otomasi sedang berjalan di server Nakama. Input dikunci sementara hingga proses selesai.';
         }
+        if (bannerLinkEl && activeBase) {
+          bannerLinkEl.href = folderHref(activeBase);
+          bannerLinkEl.dataset.folder = activeBase;
+        }
+
         renderWorkflowMap(data.workflow_steps, data.plan);
-        renderFinalVideos(data.final_videos, data.folders);
+        renderProductCards(data);
+        renderExecutionAnalytics(data.execution_stats);
         if (data.schedules) renderSchedules(data.schedules);
-        renderDebateLive(data.debate, data.has_chart);
 
         const usageBadge = document.getElementById('usageBadge');
         if (data.usage && (data.usage.current_percent || data.usage.weekly_percent)) {
@@ -1621,62 +2061,10 @@
           usageBadge.style.display = 'inline-flex';
         }
 
-        const draftImg = document.getElementById('draftImg');
-        const draftEmpty = document.getElementById('draftEmpty');
-        const draftPill = document.getElementById('draftStatusPill');
-        const draftRevPill = document.getElementById('draftReviewPill');
-        const draftRevNote = document.getElementById('draftReviewNote');
-        if (draftRevPill && draftRevNote) {
-          const rd = data.review_draft;
-          if (rd && typeof rd.passed === 'boolean') {
-            const sc = rd.score != null ? (' ' + Math.round(rd.score) + '/100') : '';
-            const hc = rd.hands_count != null ? (rd.hands_count + ' tangan') : '';
-            if (rd.passed) {
-              draftRevPill.textContent = 'Lolos Review' + sc;
-              draftRevPill.className = 'tag-pill ok';
-            } else {
-              draftRevPill.textContent = 'Ditolak Review' + sc;
-              draftRevPill.className = 'tag-pill err';
-            }
-            const rdDefects = Array.isArray(rd.defects) ? rd.defects.map((d) => String(d || '').trim()).filter(Boolean).join('; ') : '';
-            const rdReason = String(rd.reason || '').trim() || rdDefects || String(rd.fix_instruction || '').trim();
-            const rdNote = [rdReason, hc].filter(Boolean).join(' • ');
-            draftRevNote.textContent = rdNote;
-            draftRevNote.style.display = rdNote ? 'block' : 'none';
-          } else {
-            draftRevPill.textContent = 'Review: Menunggu';
-            draftRevPill.className = 'tag-pill soft';
-            draftRevNote.style.display = 'none';
-          }
-        }
-        if (data.has_draft) {
-          if (!draftImg.dataset.loaded) {
-            draftImg.onerror = () => {
-              draftImg.classList.add('hidden');
-              draftEmpty.classList.remove('hidden');
-              delete draftImg.dataset.loaded;
-            };
-            draftImg.src = 'trigger.php?action=media&type=draft&t=' + Date.now();
-            draftImg.dataset.loaded = '1';
-          }
-          draftImg.classList.remove('hidden');
-          draftEmpty.classList.add('hidden');
-          if (draftPill) { draftPill.textContent = 'Siap'; draftPill.className = 'tag-pill ok'; }
-        } else {
-          delete draftImg.dataset.loaded;
-          draftImg.classList.add('hidden');
-          draftEmpty.classList.remove('hidden');
-          if (draftPill) { draftPill.textContent = 'Menunggu'; draftPill.className = 'tag-pill soft'; }
-        }
-
-        renderScenesLive(data.scenes);
-
         if (data.logs) {
           const nearBottom = (logsBox.scrollHeight - logsBox.scrollTop - logsBox.clientHeight) < 56;
           logsBox.textContent = data.logs;
-          if (nearBottom) {
-            logsBox.scrollTop = logsBox.scrollHeight;
-          }
+          if (nearBottom) logsBox.scrollTop = logsBox.scrollHeight;
         }
         if (data.screenshot_base64) {
           rdpImg.src = 'data:image/png;base64,' + data.screenshot_base64;
@@ -1687,93 +2075,31 @@
           rdpPlaceholder.classList.remove('hidden');
         }
 
-        const trendingInfo = document.getElementById('trendingInfo');
-        const productImg = document.getElementById('productImg');
-        const productEmpty = document.getElementById('productEmpty');
-        const resultVideo = document.getElementById('resultVideo');
-        const videoEmpty = document.getElementById('videoEmpty');
-        const videoRevPill = document.getElementById('videoReviewPill');
-        const videoRevNote = document.getElementById('videoReviewNote');
-        if (videoRevPill && videoRevNote) {
-          const rv = data.review_video;
-          if (rv && typeof rv.passed === 'boolean') {
-            const sc = rv.score != null ? (' ' + Math.round(rv.score) + '/100') : '';
-            const mot = rv.motion_score != null ? ('motion ' + rv.motion_score) : '';
-            if (rv.passed) {
-              videoRevPill.textContent = 'Lolos Review' + sc;
-              videoRevPill.className = 'tag-pill ok';
-            } else {
-              videoRevPill.textContent = 'Ditolak Review' + sc;
-              videoRevPill.className = 'tag-pill err';
-            }
-            const rvDefects = Array.isArray(rv.defects) ? rv.defects.map((d) => String(d || '').trim()).filter(Boolean).join('; ') : '';
-            const rvReason = String(rv.reason || '').trim() || rvDefects || String(rv.fix_instruction || '').trim();
-            const rvNote = [rvReason, mot].filter(Boolean).join(' • ');
-            videoRevNote.textContent = rvNote;
-            videoRevNote.style.display = rvNote ? 'block' : 'none';
+        // Update Live Monitor latest run strip (lightweight, no video tag!)
+        const latestSummary = (Array.isArray(data.folders) ? data.folders.find((f) => f.folder === activeBase) : null) || null;
+        const latestImg = document.getElementById('liveLatestImg');
+        const latestTitle = document.getElementById('liveLatestTitle');
+        const latestSub = document.getElementById('liveLatestSub');
+        const latestLink = document.getElementById('liveLatestLink');
+        if (latestSummary) {
+          latestTitle.textContent = latestSummary.product_name || activeBase;
+          latestSub.textContent = formatRunDate(latestSummary.folder, latestSummary.started_at) +
+            (latestSummary.has_video ? (' • Video Selesai (' + formatExecDuration(latestSummary.exec_duration_sec) + ')') : (st === 'running' ? ' • Sedang berjalan live' : ' • Draft / Proses belum selesai'));
+          if (latestSummary.image_path) {
+            const targetSrc = mediaUrl(latestSummary.image_path);
+            if (latestImg.getAttribute('src') !== targetSrc) latestImg.src = targetSrc;
+            latestImg.classList.remove('hidden');
           } else {
-            videoRevPill.textContent = 'Review: Menunggu';
-            videoRevPill.className = 'tag-pill soft';
-            videoRevNote.style.display = 'none';
+            latestImg.classList.add('hidden');
           }
+          latestLink.href = folderHref(latestSummary.folder);
+          latestLink.onclick = (ev) => window.navigateToFolder(latestSummary.folder, ev);
+          latestLink.classList.remove('hidden');
         }
 
-        if (data.trending && data.trending.product_name) {
-          trendingInfo.innerHTML =
-            '<strong>' + escHtml(data.trending.product_name) + '</strong><br>' +
-            'Kategori: ' + escHtml(data.trending.category || '-') +
-            (data.trending.shop && data.trending.shop !== '-' ? ' | Toko: <strong>' + escHtml(data.trending.shop) + '</strong>' + (data.trending.seller_origin ? ' (' + escHtml(data.trending.seller_origin) + ')' : '') : '') + '<br>' +
-            (data.trending.seller_identity ? 'Identitas Penjual: ' + escHtml(data.trending.seller_identity) + '<br>' : '') +
-            (data.trending.product_details && data.trending.product_details !== '-' ? 'Detail: ' + escHtml(data.trending.product_details) + '<br>' : '') +
-            'Penjualan: ' + escHtml(data.trending.estimated_sales || '-') + ' | Revenue: ' + escHtml(data.trending.revenue || '-');
-        }
-        if (data.has_image) {
-          if (!productImg.dataset.loaded) {
-            productImg.onerror = () => {
-              productImg.classList.add('hidden');
-              productEmpty.classList.remove('hidden');
-              delete productImg.dataset.loaded;
-            };
-            productImg.src = 'trigger.php?action=media&type=image&t=' + Date.now();
-            productImg.dataset.loaded = '1';
-          }
-          productImg.classList.remove('hidden');
-          productEmpty.classList.add('hidden');
-        } else {
-          delete productImg.dataset.loaded;
-          productImg.classList.add('hidden');
-          productEmpty.classList.remove('hidden');
-        }
-        if (data.has_video) {
-          if (!resultVideo.dataset.loaded) {
-            resultVideo.onerror = () => {
-              resultVideo.classList.add('hidden');
-              videoEmpty.classList.remove('hidden');
-              delete resultVideo.dataset.loaded;
-            };
-            resultVideo.src = 'trigger.php?action=media&type=video&t=' + Date.now();
-            resultVideo.dataset.loaded = '1';
-          }
-          resultVideo.classList.remove('hidden');
-          videoEmpty.classList.add('hidden');
-        } else {
-          delete resultVideo.dataset.loaded;
-          resultVideo.classList.add('hidden');
-          videoEmpty.classList.remove('hidden');
-        }
-
-        const foldersGrid = document.getElementById('foldersGrid');
-        if (Array.isArray(data.folders) && data.folders.length > 0) {
-          foldersGrid.innerHTML = data.folders.map((fld) => {
-            const filesHtml = (fld.files || []).length > 0
-              ? fld.files.map((f) => '<button type="button" onclick="openFileModal(\'' + fld.folder + '\',\'' + f.name + '\')" style="width:100%;background:transparent;border:none;border-bottom:1px solid var(--cream-border);display:flex;justify-content:space-between;padding:8px 4px;font-size:0.9rem;color:var(--choco-dark);cursor:pointer;text-align:left;"><span>' + f.name + '</span><span style="color:var(--choco-muted);">' + f.size_kb + ' KB</span></button>').join('')
-              : '<div style="color:var(--choco-muted);font-size:0.85rem;">Folder kosong</div>';
-            return '<div style="background:var(--cream-soft);border:2px solid var(--cream-border);border-radius:14px;padding:16px;">' +
-              '<div style="font-weight:700;color:var(--choco-dark);margin-bottom:10px;">📁 ' + fld.folder + '</div>' +
-              filesHtml + '</div>';
-          }).join('');
-        } else if (Array.isArray(data.folders)) {
-          foldersGrid.innerHTML = '<div style="color:var(--choco-muted);font-size:0.95rem;">Belum ada folder hasil.</div>';
+        // If user is currently viewing Detail Route of the active live folder while running, sync live changes automatically!
+        if (currentDetailFolder && activeBase && currentDetailFolder === activeBase) {
+          renderDetailFromLiveStatus(activeBase, data);
         }
       } catch (e) {
         agentBadge.textContent = 'Server Offline';
@@ -1784,6 +2110,594 @@
       }
     }
 
+    /* ================= DETAIL PRODUCT VIEW ('/?folder=...') ================= */
+    const uiAccState = {
+      master: true,
+      agents: {},
+      summary: true,
+      matrix: false,
+      chart: true,
+      winner: true,
+      scenes: { s1: true }
+    };
+    let lastDebateData = null;
+    let lastHasChart = false;
+    let lastDebateFolder = '';
+    let lastDebateHash = '';
+    let lastScenesData = null;
+    let lastQuotaData = null;
+    let lastScenesHash = '';
+
+    window.toggleAccItem = (group, key) => {
+      if (group === 'agents') {
+        uiAccState.agents[key] = !(uiAccState.agents[key] === true);
+        renderDetailDebate(lastDebateData, lastHasChart, lastDebateFolder, true);
+      } else if (group === 'scenes') {
+        uiAccState.scenes[key] = !(uiAccState.scenes[key] === true);
+        renderDetailScenes(lastScenesData, lastQuotaData, true);
+      } else {
+        uiAccState[group] = !uiAccState[group];
+        renderDetailDebate(lastDebateData, lastHasChart, lastDebateFolder, true);
+      }
+    };
+
+    window.toggleAllDebate = (open) => {
+      uiAccState.master = open;
+      uiAccState.summary = open;
+      uiAccState.matrix = open;
+      uiAccState.chart = open;
+      uiAccState.winner = open;
+      if (lastDebateData && Array.isArray(lastDebateData.category_agents)) {
+        lastDebateData.category_agents.forEach((a) => {
+          uiAccState.agents[String(a.agent_index)] = open;
+        });
+      }
+      renderDetailDebate(lastDebateData, lastHasChart, lastDebateFolder, true);
+    };
+
+    window.toggleAllScenes = (open) => {
+      const keys = ['draft', 'quota', 'caption', 'vo'];
+      if (lastScenesData) {
+        Object.keys(lastScenesData).forEach((k) => {
+          const m = /^scene_(\d+)_prompt$/.exec(k);
+          if (m) keys.push('s' + m[1]);
+        });
+      }
+      keys.forEach((k) => { uiAccState.scenes[k] = open; });
+      renderDetailScenes(lastScenesData, lastQuotaData, true);
+    };
+
+    window.copySceneText = async (ev, key, btnEl) => {
+      ev.stopPropagation();
+      if (!lastScenesData) return;
+      let txt = '';
+      if (key === 'draft') txt = lastScenesData.draft_image_prompt || '';
+      else if (key === 'caption') txt = lastScenesData.promo_caption || '';
+      else if (key === 'vo') txt = lastScenesData.voiceover_script || '';
+      else if (/^s(\d+)$/.test(key)) {
+        const idx = key.slice(1);
+        txt = lastScenesData['scene_' + idx + '_prompt'] || '';
+      }
+      if (!txt) return;
+      try {
+        await navigator.clipboard.writeText(txt);
+        const old = btnEl.textContent;
+        btnEl.textContent = '✓ Tersalin';
+        setTimeout(() => { btnEl.textContent = old; }, 1400);
+      } catch (_) {}
+    };
+
+    function buildAccCard({ group, key, isOpen, isWinner, badgeHtml, titleHtml, subHtml, previewHtml, extraRightHtml, bodyHtml }) {
+      const cls = 'acc-card' + (isOpen ? ' is-open' : '') + (isWinner ? ' is-winner' : '');
+      const fn = key ? "toggleAccItem('" + group + "','" + key + "')" : "toggleAccItem('" + group + "','')";
+      return '<div class="' + cls + '">' +
+        '<div role="button" tabindex="0" class="acc-head" aria-expanded="' + (isOpen ? 'true' : 'false') + '" onclick="' + fn + '" onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();' + fn + ';}">' +
+          '<div class="acc-head-main">' +
+            '<div class="acc-title-row">' + (badgeHtml || '') + '<span>' + titleHtml + '</span></div>' +
+            (subHtml ? '<div class="acc-sub">' + subHtml + '</div>' : '') +
+            (previewHtml ? '<div class="acc-preview-chips">' + previewHtml + '</div>' : '') +
+          '</div>' +
+          '<div class="acc-right">' + (extraRightHtml || '') + '<span class="acc-chevron" aria-hidden="true">&#9662;</span></div>' +
+        '</div>' +
+        '<div class="acc-body">' + bodyHtml + '</div>' +
+      '</div>';
+    }
+
+    async function fetchFolderJson(folder, filename) {
+      try {
+        const res = await fetch(mediaUrl(folder + '/' + filename, Date.now()));
+        if (!res.ok) return null;
+        return await res.json();
+      } catch (_) {
+        return null;
+      }
+    }
+
+    async function loadDetailFolder(folder, forceReload) {
+      const myNonce = ++detailFetchNonce;
+      document.getElementById('detailFolderChip').textContent = 'Folder: ' + folder;
+      document.getElementById('detailBreadcrumbName').textContent = 'Memuat ' + folder + '...';
+
+      // Fast-match metadata from already fetched status list if available
+      let foldersList = lastStatusPayload && Array.isArray(lastStatusPayload.folders) ? lastStatusPayload.folders : null;
+      if (!foldersList || forceReload) {
+        try {
+          const stRes = await fetch('trigger.php?action=status');
+          if (stRes.ok) {
+            const stJson = await stRes.json();
+            if (stJson && stJson.status) {
+              lastStatusPayload = stJson;
+              foldersList = stJson.folders || [];
+            }
+          }
+        } catch (_) {}
+      }
+      if (myNonce !== detailFetchNonce) return;
+
+      const fldInfo = (foldersList || []).find((f) => f.folder === folder) || { folder, files: [] };
+      const fileNames = new Set((fldInfo.files || []).map((f) => f.name));
+      const hasFile = (name) => fileNames.size === 0 || fileNames.has(name);
+
+      const [debate, trending, scenes, revDraft, revVideo, quotaPlan] = await Promise.all([
+        hasFile('debate.json') ? fetchFolderJson(folder, 'debate.json') : Promise.resolve(null),
+        hasFile('trending.json') ? fetchFolderJson(folder, 'trending.json') : Promise.resolve(null),
+        hasFile('scenes.json') ? fetchFolderJson(folder, 'scenes.json') : Promise.resolve(null),
+        hasFile('review_draft.json') ? fetchFolderJson(folder, 'review_draft.json') : Promise.resolve(null),
+        hasFile('review_video.json') ? fetchFolderJson(folder, 'review_video.json') : Promise.resolve(null),
+        hasFile('quota_plan.json') ? fetchFolderJson(folder, 'quota_plan.json') : Promise.resolve(null)
+      ]);
+      if (myNonce !== detailFetchNonce) return;
+
+      const isActiveLive = lastStatusPayload && lastStatusPayload.status === 'running' &&
+        lastStatusPayload.latest_dir && String(lastStatusPayload.latest_dir).split('/').pop() === folder;
+
+      renderDetailHero(folder, fldInfo, debate, trending, revVideo, scenes, isActiveLive);
+      renderDetailDebate(debate, hasFile('decision_chart.png') && (fldInfo.has_chart !== false), folder, true);
+      renderDetailDraftMedia(folder, fldInfo, revDraft);
+      renderDetailScenes(scenes, quotaPlan, true);
+      renderDetailFiles(folder, fldInfo.files || []);
+    }
+
+    function renderDetailFromLiveStatus(folder, data) {
+      const fldInfo = (data.folders || []).find((f) => f.folder === folder) || { folder, files: [] };
+      const isLive = data.status === 'running';
+      renderDetailHero(folder, fldInfo, data.debate, data.trending, data.review_video, data.scenes, isLive);
+      renderDetailDebate(data.debate, data.has_chart, folder, false);
+      renderDetailDraftMedia(folder, fldInfo, data.review_draft);
+      renderDetailScenes(data.scenes, data.quota_plan, false);
+      renderDetailFiles(folder, fldInfo.files || []);
+    }
+
+    function renderDetailHero(folder, fldInfo, debate, trending, revVideo, scenes, isLive) {
+      const fd = (debate && debate.final_decision) || {};
+      const tr = trending || {};
+      const productName = tr.product_name || fldInfo.product_name || fd.selected_product || folder;
+      const category = tr.category || fldInfo.category || fd.category || 'Produk Pilihan';
+      const shop = tr.shop || fldInfo.shop || fd.shop_name || '-';
+      const origin = tr.seller_origin || fldInfo.seller_origin || fd.seller_origin || '';
+      const platform = tr.source_platform || fldInfo.source_platform || fd.source_platform || '';
+
+      document.getElementById('detailBreadcrumbName').textContent = productName;
+      document.getElementById('detailProductTitle').textContent = productName;
+      document.getElementById('detailShopInfo').textContent =
+        'Toko: ' + shop + (origin ? ' (' + origin + ')' : '') + ' • Waktu Run: ' + formatRunDate(folder, fldInfo.started_at);
+
+      const stBadge = document.getElementById('detailStatusBadge');
+      if (isLive) {
+        stBadge.textContent = 'Berjalan Live';
+        stBadge.className = 'badge running';
+      } else if (fldInfo.has_video) {
+        stBadge.textContent = 'Video Selesai';
+        stBadge.className = 'badge running';
+      } else {
+        stBadge.textContent = 'Draft / Terhenti';
+        stBadge.className = 'badge';
+      }
+
+      document.getElementById('detailCatPills').innerHTML =
+        '<span class="tag-pill soft">' + escHtml(category) + '</span>' +
+        (platform ? '<span class="tag-pill soft">' + escHtml(platform.toUpperCase()) + '</span>' : '');
+
+      const sceneCount = scenes
+        ? Object.keys(scenes).filter((k) => /^scene_\d+_prompt$/.test(k) && scenes[k]).length
+        : (fldInfo.scene_count || 0);
+      const durText = fldInfo.exec_duration_sec ? formatExecDuration(fldInfo.exec_duration_sec) : (isLive ? 'Sedang proses...' : '-');
+      const vidLen = (revVideo && (revVideo.duration || revVideo.duration_sec)) || fldInfo.video_duration_sec;
+
+      document.getElementById('detailMetricsRow').innerHTML =
+        '<span class="meta-chip">⏱ Waktu Proses: ' + escHtml(durText) + '</span>' +
+        (vidLen ? '<span class="meta-chip">🎬 Durasi Video: ' + Number(vidLen).toFixed(1) + ' detik</span>' : '') +
+        (sceneCount ? '<span class="meta-chip">🎞 Prompting: ' + sceneCount + ' Scene</span>' : '');
+
+      const trBox = document.getElementById('detailTrendingBox');
+      if (tr && tr.product_name) {
+        trBox.innerHTML =
+          '<div style="font-weight:800;margin-bottom:6px;">Ringkasan Riset &amp; Kalodata</div>' +
+          (tr.seller_identity ? '<div><strong>Identitas Penjual:</strong> ' + escHtml(tr.seller_identity) + '</div>' : '') +
+          (tr.product_details && tr.product_details !== '-' ? '<div style="margin-top:4px;"><strong>Detail Produk:</strong> ' + escHtml(tr.product_details) + '</div>' : '') +
+          '<div style="margin-top:6px;"><strong>Penjualan:</strong> ' + escHtml(tr.estimated_sales || '-') + ' &bull; <strong>Revenue:</strong> ' + escHtml(tr.revenue || '-') + '</div>' +
+          (fd.selected_product && fd.selected_product !== tr.product_name ? '<div style="margin-top:6px;color:var(--choco-muted);"><strong>Kandidat Debat Awal:</strong> ' + escHtml(fd.selected_product) + '</div>' : '');
+      } else if (fd.selected_product) {
+        trBox.innerHTML = '<strong>Kandidat Terpilih Debat:</strong> ' + escHtml(fd.selected_product) + (fd.reason ? '<div style="margin-top:6px;">' + escHtml(fd.reason) + '</div>' : '');
+      } else {
+        trBox.innerHTML = '<span style="color:var(--choco-muted);">Data Kalodata belum tersedia untuk folder ini.</span>';
+      }
+
+      // Gallery
+      const prodImgs = Array.isArray(fldInfo.product_images) && fldInfo.product_images.length > 0
+        ? fldInfo.product_images
+        : (fldInfo.image_path ? [fldInfo.image_path] : []);
+      const gallery = document.getElementById('detailGallery');
+      if (prodImgs.length > 0) {
+        gallery.innerHTML = prodImgs.map((rel) => {
+          const fname = rel.split('/').pop();
+          return '<button type="button" class="detail-gallery-btn" onclick="openFileModal(\'' + escHtml(folder) + '\',\'' + escHtml(fname) + '\')" title="' + escHtml(fname) + '">' +
+            '<img src="' + mediaUrl(rel) + '" alt="' + escHtml(fname) + '" />' +
+          '</button>';
+        }).join('');
+      } else {
+        gallery.innerHTML = '<div style="color:var(--choco-muted);font-size:0.92rem;">Belum ada foto produk.</div>';
+      }
+
+      // Video Player (ONLY loaded inside Detail View!)
+      const player = document.getElementById('detailVideoPlayer');
+      const vEmpty = document.getElementById('detailVideoEmpty');
+      const dlBtn = document.getElementById('detailDownloadVideoBtn');
+      const vPill = document.getElementById('detailVideoReviewPill');
+      const vNote = document.getElementById('detailVideoReviewNote');
+
+      if (revVideo && typeof revVideo.passed === 'boolean') {
+        const sc = revVideo.score != null ? (' ' + Math.round(revVideo.score) + '/100') : '';
+        vPill.textContent = (revVideo.passed ? 'Lolos Review' : 'Ditolak Review') + sc;
+        vPill.className = 'tag-pill ' + (revVideo.passed ? 'ok' : 'err');
+        const rvDef = Array.isArray(revVideo.defects) ? revVideo.defects.map((d) => String(d || '').trim()).filter(Boolean).join('; ') : '';
+        const rvRsn = String(revVideo.reason || '').trim() || rvDef;
+        const mot = revVideo.motion_score != null ? ('motion ' + revVideo.motion_score) : '';
+        const txt = [rvRsn, mot].filter(Boolean).join(' • ');
+        vNote.textContent = txt;
+        vNote.style.display = txt ? 'block' : 'none';
+      } else {
+        vPill.textContent = 'Review: Menunggu';
+        vPill.className = 'tag-pill soft';
+        vNote.style.display = 'none';
+      }
+
+      if (fldInfo.has_video) {
+        const targetVideoUrl = mediaUrl(folder + '/video_1.mp4');
+        const posterPath = fldInfo.draft_path || fldInfo.image_path || '';
+        if (posterPath) {
+          player.setAttribute('poster', mediaUrl(posterPath));
+        } else {
+          player.removeAttribute('poster');
+        }
+        if (player.dataset.srcFolder !== folder) {
+          player.dataset.srcFolder = folder;
+          player.src = targetVideoUrl;
+        }
+        player.classList.remove('hidden');
+        vEmpty.classList.add('hidden');
+        dlBtn.href = targetVideoUrl;
+        dlBtn.classList.remove('hidden');
+      } else {
+        delete player.dataset.srcFolder;
+        player.removeAttribute('poster');
+        player.removeAttribute('src');
+        player.classList.add('hidden');
+        vEmpty.classList.remove('hidden');
+        dlBtn.classList.add('hidden');
+      }
+    }
+
+    function renderDetailDraftMedia(folder, fldInfo, rd) {
+      const img = document.getElementById('detailDraftImg');
+      const empty = document.getElementById('detailDraftEmpty');
+      const pill = document.getElementById('detailDraftStatusPill');
+      const revPill = document.getElementById('detailDraftReviewPill');
+      const revNote = document.getElementById('detailDraftReviewNote');
+
+      if (rd && typeof rd.passed === 'boolean') {
+        const sc = rd.score != null ? (' ' + Math.round(rd.score) + '/100') : '';
+        const hc = rd.hands_count != null ? (rd.hands_count + ' tangan') : '';
+        revPill.textContent = (rd.passed ? 'Lolos Review' : 'Ditolak Review') + sc;
+        revPill.className = 'tag-pill ' + (rd.passed ? 'ok' : 'err');
+        const rdDef = Array.isArray(rd.defects) ? rd.defects.map((d) => String(d || '').trim()).filter(Boolean).join('; ') : '';
+        const rdRsn = String(rd.reason || '').trim() || rdDef || String(rd.fix_instruction || '').trim();
+        const txt = [rdRsn, hc].filter(Boolean).join(' • ');
+        revNote.textContent = txt;
+        revNote.style.display = txt ? 'block' : 'none';
+      } else {
+        revPill.textContent = 'Review: Menunggu';
+        revPill.className = 'tag-pill soft';
+        revNote.style.display = 'none';
+      }
+
+      if (fldInfo.has_draft) {
+        const url = mediaUrl(folder + '/draft_sheet.jpg', Math.floor(Date.now() / 15000));
+        if (img.dataset.loadedFolder !== folder) {
+          img.onerror = () => {
+            img.classList.add('hidden');
+            empty.classList.remove('hidden');
+            delete img.dataset.loadedFolder;
+          };
+          img.src = url;
+          img.dataset.loadedFolder = folder;
+        }
+        img.classList.remove('hidden');
+        empty.classList.add('hidden');
+        pill.textContent = 'Siap';
+        pill.className = 'tag-pill ok';
+      } else {
+        delete img.dataset.loadedFolder;
+        img.classList.add('hidden');
+        empty.classList.remove('hidden');
+        pill.textContent = 'Menunggu';
+        pill.className = 'tag-pill soft';
+      }
+    }
+
+    function renderDetailDebate(debate, hasChart, folder, force) {
+      lastDebateData = debate;
+      lastHasChart = !!hasChart;
+      lastDebateFolder = folder || '';
+      const box = document.getElementById('detailDebateContainer');
+      const badge = document.getElementById('detailDebateBadge');
+      if (!debate || (!debate.master && !(debate.category_agents || []).length)) {
+        if (lastDebateHash !== 'empty:' + folder || force) {
+          lastDebateHash = 'empty:' + folder;
+          badge.textContent = 'Tidak ada debat';
+          badge.className = 'badge';
+          box.innerHTML = '<div class="debate-box">Belum ada data sesi perdebatan agent untuk folder ini.</div>';
+        }
+        return;
+      }
+      const nextHash = JSON.stringify({ f: folder, d: debate, c: !!hasChart });
+      if (!force && nextHash === lastDebateHash) return;
+      lastDebateHash = nextHash;
+
+      const blocks = [];
+      if (debate.master) {
+        const cats = (debate.master.categories || []).map((c) => '<span class="mini-pill">' + c.index + '. ' + escHtml(c.category) + '</span>').join('');
+        const avoided = (debate.master.avoided_products || []).length;
+        const mTag = debate.master.model_used ? escHtml(debate.master.model_used) : '';
+        blocks.push(buildAccCard({
+          group: 'master',
+          isOpen: uiAccState.master,
+          badgeHtml: '<span class="tag-pill">Master</span>',
+          titleHtml: 'Analisis Tren &amp; Arahan 5 Kategori',
+          subHtml: 'Riwayat dihindari: ' + avoided + (mTag ? ' &bull; ' + mTag : '') + ' &bull; ' + escHtml(shortPreview(debate.master.trend_analysis, 110)),
+          previewHtml: cats,
+          bodyHtml:
+            '<div style="font-size:0.95rem;line-height:1.6;margin-bottom:10px;">' + escHtml(debate.master.trend_analysis) + '</div>' +
+            '<div style="display:grid;gap:8px;">' +
+            (debate.master.categories || []).map((c) =>
+              '<div class="prod-card" style="margin:0;padding:10px 14px;">' +
+              '<strong>' + c.index + '. ' + escHtml(c.category) + '</strong>' +
+              '<div style="font-size:0.88rem;color:var(--choco-muted);margin-top:3px;">' + escHtml(c.focus) + '</div></div>'
+            ).join('') +
+            '</div>'
+        }));
+      }
+
+      if (Array.isArray(debate.category_agents) && debate.category_agents.length > 0) {
+        const cards = debate.category_agents.map((a) => {
+          const aKey = String(a.agent_index);
+          const isOpen = uiAccState.agents[aKey] === true;
+          const verTag = a.goal_verified === true ? '<span class="tag-pill ok">✓ Valid</span>' : (a.goal_verified === false ? '<span class="tag-pill soft">↻ Fallback</span>' : '');
+          const list = Array.isArray(a.products) && a.products.length > 0 ? a.products : [{ product_name: a.candidate_product, total_score: a.confidence_score }];
+          const previewHtml = list.map((p, idx) =>
+            '<span class="mini-pill" style="width:100%;justify-content:space-between;border-radius:10px;padding:6px 12px;">' +
+            '<span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">#' + (idx + 1) + ' ' + escHtml(shortPreview(p.product_name, 30)) +
+            (p.shop_name ? ' &bull; ' + escHtml(shortPreview(p.shop_name, 16)) : '') + '</span>' +
+            '<span class="score-num" style="flex-shrink:0;">' + (p.total_score || '-') + '</span></span>'
+          ).join('');
+
+          const prodsBody = list.map((p, i) =>
+            '<div class="prod-card">' +
+            '<div class="prod-head">' +
+            '<div class="prod-title">' + (i + 1) + '. ' + escHtml(p.product_name) + '</div>' +
+            '<span class="prod-score-badge">Skor ' + (p.total_score || '-') + ' (LT ' + (p.longterm_score || '-') + ')</span>' +
+            '</div>' +
+            (p.shop_name ? '<div class="prod-shop-row"><span class="mini-pill">🏬 ' + escHtml(p.shop_name) + '</span>' + (p.seller_identity ? '<span class="mini-pill">' + escHtml(p.seller_identity) + '</span>' : '') + (p.seller_origin ? '<span class="mini-pill">📍 ' + escHtml(p.seller_origin) + '</span>' : '') + '</div>' : '') +
+            (p.product_details ? '<div class="prod-detail-txt"><strong>Detail:</strong> ' + escHtml(p.product_details) + '</div>' : '') +
+            (p.longterm_trend ? '<div class="prod-trend-txt"><strong>Tren Jangka Panjang:</strong> ' + escHtml(p.longterm_trend) + '</div>' : '') +
+            '</div>'
+          ).join('');
+
+          return buildAccCard({
+            group: 'agents',
+            key: aKey,
+            isOpen,
+            badgeHtml: '<span class="tag-pill">Agent #' + a.agent_index + '</span>' + verTag,
+            titleHtml: escHtml(a.category),
+            subHtml: (a.model_used ? escHtml(a.model_used) + ' &bull; ' : '') + list.length + ' kandidat produk' + (a.timestamp ? ' &bull; ' + escHtml(a.timestamp) : ''),
+            previewHtml: isOpen ? '' : previewHtml,
+            bodyHtml: prodsBody +
+              '<div class="arg-box"><strong>Pro:</strong> ' + escHtml(a.argument_pro) + '</div>' +
+              '<div class="arg-box" style="color:var(--choco-muted);"><strong>Kontra:</strong> ' + escHtml(a.argument_con) + '</div>'
+          });
+        }).join('');
+        blocks.push('<div class="debate-grid">' + cards + '</div>');
+      }
+
+      if (debate.summary) {
+        const finCount = Array.isArray(debate.summary.top_3_finalists) ? debate.summary.top_3_finalists.length : 0;
+        blocks.push(buildAccCard({
+          group: 'summary',
+          isOpen: uiAccState.summary,
+          badgeHtml: '<span class="tag-pill soft">Perangkum</span>',
+          titleHtml: 'Rangkuman Debat 1 (10 Produk &rarr; ' + (finCount || 3) + ' Finalis)',
+          subHtml: escHtml(shortPreview(debate.summary.summary_text, 120)),
+          bodyHtml: '<div style="font-size:0.95rem;line-height:1.6;">' + escHtml(debate.summary.summary_text) + '</div>'
+        }));
+      }
+
+      const matrix = debate.decision_matrix || debate.all_10_products || [];
+      if (Array.isArray(matrix) && matrix.length > 0) {
+        const winName = ((debate.final_decision || {}).selected_product || '').toLowerCase();
+        const bars = matrix.map((p) => {
+          const tot = Math.min(100, Math.max(0, Number(p.total_score || 0)));
+          const isWin = winName && String(p.product_name || '').toLowerCase().includes(winName);
+          return '<div style="margin-bottom:10px;">' +
+            '<div style="display:flex;justify-content:space-between;font-size:0.9rem;font-weight:700;margin-bottom:4px;gap:8px;">' +
+            '<span>A' + (p.agent_index || '?') + ' &bull; ' + escHtml(p.product_name) + (isWin ? ' 🏆' : '') + '</span>' +
+            '<span style="font-variant-numeric:tabular-nums;">' + tot + '/100</span></div>' +
+            '<div style="height:10px;border-radius:999px;background:var(--cream-card);border:1px solid var(--cream-border);overflow:hidden;">' +
+            '<div style="height:100%;width:' + tot + '%;background:' + (isWin ? '#166534' : '#4E342E') + ';"></div></div></div>';
+        }).join('');
+        const rows = matrix.map((p) =>
+          '<tr style="border-bottom:1px solid var(--cream-border);">' +
+          '<td style="padding:10px 8px;">A' + (p.agent_index || '?') + '</td>' +
+          '<td style="padding:10px 8px;"><div style="font-weight:700;">' + escHtml(p.product_name) + '</div>' + (p.shop_name ? '<div style="font-size:0.8rem;color:var(--choco-muted);">' + escHtml(p.shop_name) + '</div>' : '') + '</td>' +
+          '<td style="padding:10px 8px;font-variant-numeric:tabular-nums;">' + (p.trend_score || '-') + '</td>' +
+          '<td style="padding:10px 8px;font-variant-numeric:tabular-nums;">' + (p.longterm_score || '-') + '</td>' +
+          '<td style="padding:10px 8px;font-variant-numeric:tabular-nums;">' + (p.margin_score || '-') + '</td>' +
+          '<td style="padding:10px 8px;font-variant-numeric:tabular-nums;">' + (p.viral_score || '-') + '</td>' +
+          '<td style="padding:10px 8px;font-weight:800;font-variant-numeric:tabular-nums;">' + (p.total_score || '-') + '</td></tr>'
+        ).join('');
+        blocks.push(buildAccCard({
+          group: 'matrix',
+          isOpen: uiAccState.matrix,
+          badgeHtml: '<span class="tag-pill soft">Matriks ' + matrix.length + '</span>',
+          titleHtml: 'Grafik Skor &amp; Matriks Evaluasi 10 Kandidat',
+          subHtml: 'Klik untuk lihat skor perbandingan Tren, Longterm, Margin &amp; Viralitas',
+          bodyHtml: bars + '<div class="matrix-scroll"><table style="width:100%;border-collapse:collapse;font-size:0.88rem;text-align:left;min-width:540px;"><thead><tr style="border-bottom:2px solid var(--cream-border);color:var(--choco-muted);background:var(--cream-soft);"><th style="padding:9px 8px;">Agent</th><th style="padding:9px 8px;">Produk &amp; Toko</th><th style="padding:9px 8px;">Tren</th><th style="padding:9px 8px;">Longterm</th><th style="padding:9px 8px;">Margin</th><th style="padding:9px 8px;">Viral</th><th style="padding:9px 8px;">Total</th></tr></thead><tbody>' + rows + '</tbody></table></div>'
+        }));
+      }
+
+      if (hasChart && folder) {
+        blocks.push(buildAccCard({
+          group: 'chart',
+          isOpen: uiAccState.chart,
+          badgeHtml: '<span class="tag-pill soft">Chart PNG</span>',
+          titleHtml: 'Gambar Grafik Keputusan (decision_chart.png)',
+          subHtml: 'Visualisasi perbandingan 10 kandidat produk • Ketuk gambar untuk memperbesar',
+          bodyHtml: '<button type="button" onclick="openFileModal(\'' + escHtml(folder) + '\',\'decision_chart.png\')" style="display:block;width:100%;max-width:780px;padding:0;border:none;background:transparent;cursor:pointer;text-align:left;"><img src="' + mediaUrl(folder + '/decision_chart.png') + '" style="width:100%;border-radius:12px;border:1.5px solid var(--cream-border);display:block;" alt="Grafik Matriks 10 Produk" onerror="this.style.display=\'none\';" /></button>'
+        }));
+      }
+
+      if (debate.longterm_debate || debate.final_decision) {
+        const fd = debate.final_decision || {};
+        const lt = debate.longterm_debate || {};
+        blocks.push(buildAccCard({
+          group: 'winner',
+          isOpen: uiAccState.winner,
+          isWinner: true,
+          badgeHtml: '<span class="tag-pill ok">🏆 Pemenang • ' + (fd.accuracy_score || '-') + '%</span>',
+          titleHtml: escHtml(fd.selected_product || '-'),
+          subHtml: escHtml(fd.category || '') + (fd.shop_name ? ' &bull; ' + escHtml(fd.shop_name) : ''),
+          bodyHtml:
+            (fd.shop_name ? '<div style="font-size:0.94rem;margin-bottom:6px;"><strong>Toko &amp; Identitas Penjual:</strong> ' + escHtml(fd.shop_name) + (fd.seller_identity ? ' (' + escHtml(fd.seller_identity) + ')' : '') + (fd.seller_origin ? ' &bull; ' + escHtml(fd.seller_origin) : '') + '</div>' : '') +
+            (fd.product_details ? '<div style="font-size:0.94rem;margin-bottom:6px;"><strong>Detail Lengkap Produk:</strong> ' + escHtml(fd.product_details) + '</div>' : '') +
+            '<div style="font-size:0.94rem;margin-bottom:6px;"><strong>Pro Jangka Panjang:</strong> ' + escHtml(lt.pro_longterm_argument) + '</div>' +
+            '<div style="font-size:0.94rem;margin-bottom:6px;"><strong>Mitigasi Risiko:</strong> ' + escHtml(lt.counter_longterm_argument) + '</div>' +
+            (lt.planning_analysis ? '<div style="font-size:0.94rem;margin-bottom:6px;"><strong>Analisis Perencanaan:</strong> ' + escHtml(lt.planning_analysis) + '</div>' : '') +
+            '<div style="font-size:0.94rem;"><strong>Alasan Final:</strong> ' + escHtml(fd.reason) + '</div>'
+        }));
+        badge.textContent = 'Keputusan Final Siap';
+        badge.className = 'badge running';
+      } else {
+        badge.textContent = 'Berdebat (' + ((debate.category_agents || []).length) + '/5 Agent)';
+        badge.className = 'badge running';
+      }
+      box.innerHTML = blocks.join('');
+    }
+
+    function renderDetailScenes(scenes, quotaPlan, force) {
+      lastScenesData = scenes;
+      lastQuotaData = quotaPlan || null;
+      const scenesBox = document.getElementById('detailScenesBox');
+      const countBadge = document.getElementById('detailSceneCountBadge');
+      if (!scenes || Object.keys(scenes).length === 0) {
+        if (lastScenesHash !== 'empty' || force) {
+          lastScenesHash = 'empty';
+          if (countBadge) countBadge.textContent = '0 Scene';
+          scenesBox.innerHTML = '<div class="debate-box" style="color:var(--choco-muted);">Prompting scene dinamis akan muncul di sini setelah agent menyusun <code>scenes.json</code>.</div>';
+        }
+        return;
+      }
+
+      const nextHash = JSON.stringify({ s: scenes, q: quotaPlan || null });
+      if (!force && nextHash === lastScenesHash) return;
+      lastScenesHash = nextHash;
+
+      const items = [];
+      if (scenes.draft_image_prompt) {
+        items.push(['draft', 'DRAFT', 'Prompt Gambar Draft (9:16)', scenes.draft_image_prompt, 'soft']);
+      }
+
+      // Dynamic scene_1_prompt .. scene_N_prompt detection!
+      const dynSceneKeys = Object.keys(scenes)
+        .map((k) => ({ key: k, match: /^scene_(\d+)_prompt$/.exec(k) }))
+        .filter((x) => x.match && scenes[x.key])
+        .sort((a, b) => Number(a.match[1]) - Number(b.match[1]));
+
+      const defaultTitles = {
+        1: 'Opening & Pengenalan Produk',
+        2: 'Close-Up Demo & Detail Produk',
+        3: 'Closing & Ajakan Pembelian'
+      };
+      dynSceneKeys.forEach(({ key, match }) => {
+        const num = Number(match[1]);
+        const titleHint = scenes['scene_' + num + '_title'] || defaultTitles[num] || ('Lanjutan Storytelling & Showcase #' + num);
+        items.push(['s' + num, 'SCENE ' + num, titleHint, scenes[key], '']);
+      });
+
+      if (scenes.promo_caption) items.push(['caption', 'CAPTION', 'Caption Promosi & Info Toko', scenes.promo_caption, 'ok']);
+      if (scenes.voiceover_script) items.push(['vo', 'VOICEOVER', 'Naskah Voiceover Lengkap', scenes.voiceover_script, 'ok']);
+
+      if (countBadge) countBadge.textContent = dynSceneKeys.length + ' Scene Dinamis';
+
+      let html = items.map(([k, tag, title, text, tone]) => buildAccCard({
+        group: 'scenes',
+        key: k,
+        isOpen: uiAccState.scenes[k] === true,
+        badgeHtml: '<span class="tag-pill' + (tone ? (' ' + tone) : '') + '">' + tag + '</span>',
+        titleHtml: escHtml(title),
+        subHtml: uiAccState.scenes[k] ? '' : escHtml(shortPreview(text, 92)),
+        extraRightHtml: '<button type="button" class="btn-chip" style="min-height:38px;padding:6px 12px;font-size:0.84rem;" onclick="copySceneText(event,\'' + k + '\',this)">Salin</button>',
+        bodyHtml: '<div class="scene-pre">' + escHtml(text) + '</div>'
+      })).join('');
+
+      if (quotaPlan && typeof quotaPlan === 'object') {
+        const qpTxt = [
+          quotaPlan.target_video_count ? ('Target Scene/Clip: ' + quotaPlan.target_video_count) : '',
+          quotaPlan.remaining_quota_estimate ? ('Sisa Kuota Gemini: ' + quotaPlan.remaining_quota_estimate) : '',
+          quotaPlan.note || quotaPlan.decision || ''
+        ].filter(Boolean).join('\n');
+        if (qpTxt) {
+          html += buildAccCard({
+            group: 'scenes',
+            key: 'quota',
+            isOpen: uiAccState.scenes.quota === true,
+            badgeHtml: '<span class="tag-pill soft">KUOTA DINAMIS</span>',
+            titleHtml: 'Rencana Kapasitas Kuota &amp; Scene',
+            subHtml: escHtml(shortPreview(qpTxt, 92)),
+            bodyHtml: '<div class="scene-pre">' + escHtml(JSON.stringify(quotaPlan, null, 2)) + '</div>'
+          });
+        }
+      }
+
+      scenesBox.innerHTML = html || '<div class="debate-box">Belum ada isi prompt pada scenes.json.</div>';
+    }
+
+    function renderDetailFiles(folder, files) {
+      const grid = document.getElementById('detailFilesGrid');
+      const badge = document.getElementById('detailFilesCountBadge');
+      const list = Array.isArray(files) ? files : [];
+      if (badge) badge.textContent = list.length + ' File';
+      if (list.length === 0) {
+        grid.innerHTML = '<div style="color:var(--choco-muted);font-size:0.95rem;">Folder kosong atau daftar file tidak tersedia.</div>';
+        return;
+      }
+      grid.innerHTML = list.map((f) =>
+        '<button type="button" class="file-row-btn" onclick="openFileModal(\'' + escHtml(folder) + '\',\'' + escHtml(f.name) + '\')">' +
+          '<span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">' + escHtml(f.name) + '</span>' +
+          '<span style="color:var(--choco-muted);font-size:0.84rem;flex-shrink:0;">' + f.size_kb + ' KB</span>' +
+        '</button>'
+      ).join('');
+    }
+
+    /* ================= MODAL PREVIEW FILE ================= */
     const fileModal = document.getElementById('fileModal');
     const modalTitle = document.getElementById('modalTitle');
     const modalBody = document.getElementById('modalBody');
@@ -1800,14 +2714,14 @@
 
     window.openFileModal = async (folder, filename) => {
       const relPath = folder + '/' + filename;
-      const url = 'trigger.php?action=media&path=' + encodeURIComponent(relPath) + '&t=' + Date.now();
+      const url = mediaUrl(relPath, Date.now());
       const ext = filename.split('.').pop().toLowerCase();
       modalTitle.textContent = relPath;
       modalBody.innerHTML = '<div style="color:var(--choco-muted);">Memuat...</div>';
       fileModal.classList.remove('hidden');
 
       if (['jpg', 'jpeg', 'png', 'webp'].includes(ext)) {
-        modalBody.innerHTML = '<img src="' + url + '" style="width:100%;border-radius:12px;border:2px solid var(--cream-border);" />';
+        modalBody.innerHTML = '<img src="' + url + '" style="width:100%;border-radius:12px;border:2px solid var(--cream-border);" alt="' + escHtml(filename) + '" />';
       } else if (['mp4', 'webm'].includes(ext)) {
         modalBody.innerHTML = '<video src="' + url + '" controls autoplay style="width:100%;border-radius:12px;background:#000;"></video>';
       } else {
@@ -1824,38 +2738,7 @@
       }
     };
 
-    let lastFinalVideosKey = '';
-    function renderFinalVideos(finalVideos, folders) {
-      const grid = document.getElementById('finalVideosGrid');
-      const badge = document.getElementById('finalVideosBadge');
-      if (!grid) return;
-
-      let list = Array.isArray(finalVideos) ? finalVideos : [];
-      if (list.length === 0 && Array.isArray(folders)) {
-        list = folders
-          .filter((fld) => fld.has_video || (Array.isArray(fld.files) && fld.files.some((f) => f.name === 'video_1.mp4')))
-          .map((fld) => ({ folder: fld.folder, path: fld.video_path || (fld.folder + '/video_1.mp4') }));
-      }
-
-      if (badge) badge.textContent = list.length + ' Video';
-      const key = JSON.stringify(list);
-      if (key === lastFinalVideosKey) return;
-      lastFinalVideosKey = key;
-
-      if (list.length === 0) {
-        grid.innerHTML = '<div style="color:var(--choco-muted);font-size:0.95rem;">Belum ada video final yang selesai dibuat.</div>';
-        return;
-      }
-
-      grid.innerHTML = list.map((item) => {
-        const src = 'trigger.php?action=media&path=' + encodeURIComponent(item.path);
-        return '<div class="final-video-card">' +
-          '<div class="final-video-folder">' + escHtml(item.folder) + '</div>' +
-          '<video class="final-video-player" controls playsinline preload="metadata" src="' + src + '"></video>' +
-        '</div>';
-      }).join('');
-    }
-
+    /* ================= PENJADWALAN OTOMATIS ================= */
     let lastSchedulesKey = '';
     function renderSchedules(schedData) {
       const listEl = document.getElementById('schedList');
@@ -1874,7 +2757,7 @@
       lastSchedulesKey = key;
 
       if (items.length === 0) {
-        listEl.innerHTML = '<div style="color:var(--choco-muted);font-size:0.9rem;">Belum ada jadwal aktif. Tambahkan jam di atas.</div>';
+        listEl.innerHTML = '<div style="color:var(--choco-muted);font-size:0.95rem;">Belum ada jadwal aktif. Tambahkan jam di atas.</div>';
         return;
       }
 
@@ -1885,7 +2768,7 @@
         return '<div class="sched-item ' + (active ? '' : 'is-off') + '">' +
           '<div style="min-width:0;">' +
             '<div class="sched-time">' + escHtml(s.time) + ' WIB</div>' +
-            '<div style="font-size:0.8rem;color:var(--choco-muted);">' + escHtml(s.label || 'Otomatis') + lastRun + '</div>' +
+            '<div style="font-size:0.88rem;color:var(--choco-muted);">' + escHtml(s.label || 'Otomatis') + lastRun + '</div>' +
           '</div>' +
           '<div class="sched-actions">' +
             '<button type="button" class="btn-chip" onclick="manageSchedule(\'toggle\',{id:\'' + escHtml(s.id) + '\'})">' + (active ? 'Aktif' : 'Nonaktif') + '</button>' +
@@ -1916,20 +2799,12 @@
           body: JSON.stringify(Object.assign({ action }, extra || {}))
         });
         const data = await res.json();
-        if (!res.ok || data.ok === false) {
-          throw new Error(data.detail || data.error || 'Gagal menyimpan jadwal');
-        }
+        if (!res.ok || data.ok === false) throw new Error(data.detail || data.error || 'Gagal menyimpan jadwal');
         lastSchedulesKey = '';
         renderSchedules(data);
-        if (box) {
-          box.className = 'status ok';
-          box.textContent = 'Jadwal tersimpan di server & aktif di n8n.';
-        }
+        if (box) { box.className = 'status ok'; box.textContent = 'Jadwal tersimpan di server & aktif di n8n.'; }
       } catch (err) {
-        if (box) {
-          box.className = 'status err';
-          box.textContent = 'Error: ' + err.message;
-        }
+        if (box) { box.className = 'status err'; box.textContent = 'Error: ' + err.message; }
       }
     }
 
@@ -1946,6 +2821,7 @@
       });
     }
 
+    /* ================= FORM ACTIONS ================= */
     refreshBtn.addEventListener('click', fetchLiveStatus);
 
     saveBtn.addEventListener('click', async () => {
