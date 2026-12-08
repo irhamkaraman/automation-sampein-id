@@ -1323,7 +1323,7 @@
           <h2 style="margin:0;"><i data-lucide="git-branch" style="width:24px;height:24px;"></i> Visual Workflow Dinamis</h2>
           <span id="wfPercentBadge" class="badge">Progres: 0%</span>
         </div>
-        <p class="subtitle" style="margin-bottom:14px;">Alur real-time dari Master Agent &rarr; 5 Agent Paralel &rarr; Kalodata/Gemini &rarr; Multi-Scene Dinamis &rarr; WhatsApp.</p>
+        <p class="subtitle" style="margin-bottom:14px;">Alur real-time dari Master Agent &rarr; 3 Agent Paralel &rarr; Kalodata/Gemini &rarr; Multi-Scene Dinamis &rarr; WhatsApp.</p>
         <div class="progress-bar-wrap"><div id="wfProgressFill" class="progress-bar-fill"></div></div>
         <div id="wfGrid" class="wf-grid"></div>
       </section>
@@ -1541,7 +1541,7 @@
             <span id="detailDebateBadge" class="badge">Menunggu sesi</span>
           </div>
         </div>
-        <p class="subtitle" style="margin-bottom:16px;">Pantau Master Agent, 5 Agent Kategori (2 produk + toko), Rangkuman, Matriks Grafik 10 Kandidat, dan Keputusan Final.</p>
+        <p class="subtitle" style="margin-bottom:16px;">Pantau Master Agent, 3 Agent Kategori (2 produk + toko), Rangkuman, Matriks Grafik Kandidat, dan Keputusan Final.</p>
         <div id="detailDebateContainer" style="display:grid;gap:14px;">
           <div class="debate-box">Memuat data perdebatan...</div>
         </div>
@@ -1751,6 +1751,12 @@
     let lastNonDetailRoute = 'home';
     let savedHomeScrollY = 0;
     let detailFetchNonce = 0;
+
+    const CANONICAL_CATEGORIES = [
+      'Fashion wanita & Muslimwear',
+      'Dapur & tool Kitchen',
+      'Aksesoris gadget & electronik'
+    ];
 
     const listState = {
       search: '',
@@ -2066,7 +2072,7 @@
     const WF_META = [
       { id: 'folder', tag: 'Step 1', title: 'Buat Folder Run', est: '~1 dtk' },
       { id: 'master', tag: 'Step 2', title: 'Master Agent', est: '~5 dtk' },
-      { id: 'agents5', tag: 'Paralel 5x', title: '5 Agent Kategori', est: '~8 dtk' },
+      { id: 'agents5', tag: 'Paralel 3x', title: '3 Agent Kategori', est: '~8 dtk' },
       { id: 'summarize', tag: 'Step 4', title: 'Perangkum Debat 1', est: '~5 dtk' },
       { id: 'longterm', tag: 'Step 5', title: 'Debat Jangka Panjang', est: '~5 dtk' },
       { id: 'kalodata', tag: 'Paralel 6A', title: 'Scrape Kalodata', est: '~15 dtk' },
@@ -2260,16 +2266,16 @@
       const activeBase = data && data.latest_dir ? String(data.latest_dir).split('/').pop() : '';
       const isRunning = data && data.status === 'running';
 
-      // Populate category dropdown dynamically
+      // Populate category dropdown with the 3 canonical categories
       if (catSelect) {
-        const cats = Array.from(new Set(folders.map((f) => String(f.category || '').trim()).filter(Boolean))).sort();
-        const sig = cats.join('|');
+        const sig = CANONICAL_CATEGORIES.join('|');
         if (catSelect.dataset.sig !== sig) {
           catSelect.dataset.sig = sig;
-          const prevVal = listState.category;
+          const prevVal = String(listState.category || '').trim().toLowerCase();
+          const matchedPrev = CANONICAL_CATEGORIES.find((c) => c.toLowerCase() === prevVal);
           catSelect.innerHTML = '<option value="all">Semua Kategori</option>' +
-            cats.map((c) => '<option value="' + escHtml(c) + '">' + escHtml(c) + '</option>').join('');
-          catSelect.value = cats.includes(prevVal) ? prevVal : 'all';
+            CANONICAL_CATEGORIES.map((c) => '<option value="' + escHtml(c) + '">' + escHtml(c) + '</option>').join('');
+          catSelect.value = matchedPrev || 'all';
           listState.category = catSelect.value;
         }
       }
@@ -2293,7 +2299,11 @@
         if (listState.status === 'video' && !fld.has_video) return false;
         if (listState.status === 'draft' && (fld.has_video || runningThis)) return false;
         if (listState.status === 'running' && !runningThis) return false;
-        if (listState.category !== 'all' && String(fld.category || '') !== listState.category) return false;
+        if (listState.category !== 'all') {
+          const normTarget = String(listState.category || '').trim().toLowerCase();
+          const normFldCat = String(fld.category || '').trim().toLowerCase();
+          if (normFldCat !== normTarget) return false;
+        }
 
         const dk = getRunDateKey(fld);
         if (listState.period === 'today' && dk !== todayKey) return false;
@@ -3090,16 +3100,25 @@
       if (!force && nextHash === lastDebateHash) return;
       lastDebateHash = nextHash;
 
+      const masterCats = (debate.master && Array.isArray(debate.master.categories)) ? debate.master.categories : [];
+      const agentCount = Array.isArray(debate.category_agents) ? debate.category_agents.length : 0;
+      const expectedAgents = masterCats.length || (agentCount > 3 ? agentCount : 3);
+      const matrix = debate.decision_matrix || debate.all_10_products || [];
+      const agentProdCount = Array.isArray(debate.category_agents)
+        ? debate.category_agents.reduce((sum, a) => sum + ((Array.isArray(a.products) && a.products.length > 0) ? a.products.length : (a.candidate_product ? 1 : 0)), 0)
+        : 0;
+      const totalCandCount = (Array.isArray(matrix) && matrix.length > 0) ? matrix.length : (agentProdCount || (expectedAgents * 2));
+
       const blocks = [];
       if (debate.master) {
-        const cats = (debate.master.categories || []).map((c) => '<span class="mini-pill">' + c.index + '. ' + escHtml(c.category) + '</span>').join('');
+        const cats = masterCats.map((c) => '<span class="mini-pill">' + c.index + '. ' + escHtml(c.category) + '</span>').join('');
         const avoided = (debate.master.avoided_products || []).length;
         const mTag = debate.master.model_used ? escHtml(debate.master.model_used) : '';
         blocks.push(buildAccCard({
           group: 'master',
           isOpen: uiAccState.master,
           badgeHtml: '<span class="tag-pill">Master</span>',
-          titleHtml: 'Analisis Tren &amp; Arahan 5 Kategori',
+          titleHtml: 'Analisis Tren &amp; Arahan ' + expectedAgents + ' Kategori',
           subHtml: 'Riwayat dihindari: ' + avoided + (mTag ? ' &bull; ' + mTag : '') + ' &bull; ' + escHtml(shortPreview(debate.master.trend_analysis, 110)),
           previewHtml: cats,
           bodyHtml:
@@ -3161,13 +3180,12 @@
           group: 'summary',
           isOpen: uiAccState.summary,
           badgeHtml: '<span class="tag-pill soft">Perangkum</span>',
-          titleHtml: 'Rangkuman Debat 1 (10 Produk &rarr; ' + (finCount || 3) + ' Finalis)',
+          titleHtml: 'Rangkuman Debat 1 (' + totalCandCount + ' Produk &rarr; ' + (finCount || 3) + ' Finalis)',
           subHtml: escHtml(shortPreview(debate.summary.summary_text, 120)),
           bodyHtml: '<div style="font-size:0.95rem;line-height:1.6;">' + escHtml(debate.summary.summary_text) + '</div>'
         }));
       }
 
-      const matrix = debate.decision_matrix || debate.all_10_products || [];
       if (Array.isArray(matrix) && matrix.length > 0) {
         const winName = ((debate.final_decision || {}).selected_product || '').toLowerCase();
         const bars = matrix.map((p) => {
@@ -3194,7 +3212,7 @@
           group: 'matrix',
           isOpen: uiAccState.matrix,
           badgeHtml: '<span class="tag-pill soft">Matriks ' + matrix.length + '</span>',
-          titleHtml: 'Grafik Skor &amp; Matriks Evaluasi 10 Kandidat',
+          titleHtml: 'Grafik Skor &amp; Matriks Evaluasi ' + matrix.length + ' Kandidat',
           subHtml: 'Klik untuk lihat skor perbandingan Tren, Longterm, Margin &amp; Viralitas',
           bodyHtml: bars + '<div class="matrix-scroll"><table style="width:100%;border-collapse:collapse;font-size:0.88rem;text-align:left;min-width:540px;"><thead><tr style="border-bottom:2px solid var(--cream-border);color:var(--choco-muted);background:var(--cream-soft);"><th style="padding:9px 8px;">Agent</th><th style="padding:9px 8px;">Produk &amp; Toko</th><th style="padding:9px 8px;">Tren</th><th style="padding:9px 8px;">Longterm</th><th style="padding:9px 8px;">Margin</th><th style="padding:9px 8px;">Viral</th><th style="padding:9px 8px;">Total</th></tr></thead><tbody>' + rows + '</tbody></table></div>'
         }));
@@ -3206,8 +3224,8 @@
           isOpen: uiAccState.chart,
           badgeHtml: '<span class="tag-pill soft">Chart PNG</span>',
           titleHtml: 'Gambar Grafik Keputusan (decision_chart.png)',
-          subHtml: 'Visualisasi perbandingan 10 kandidat produk • Ketuk gambar untuk memperbesar',
-          bodyHtml: '<button type="button" onclick="openFileModal(\'' + escHtml(folder) + '\',\'decision_chart.png\')" style="display:block;width:100%;max-width:780px;padding:0;border:none;background:transparent;cursor:pointer;text-align:left;"><img src="' + mediaUrl(folder + '/decision_chart.png') + '" style="width:100%;border-radius:12px;border:1.5px solid var(--cream-border);display:block;" alt="Grafik Matriks 10 Produk" onerror="this.style.display=\'none\';" /></button>'
+          subHtml: 'Visualisasi perbandingan ' + totalCandCount + ' kandidat produk • Ketuk gambar untuk memperbesar',
+          bodyHtml: '<button type="button" onclick="openFileModal(\'' + escHtml(folder) + '\',\'decision_chart.png\')" style="display:block;width:100%;max-width:780px;padding:0;border:none;background:transparent;cursor:pointer;text-align:left;"><img src="' + mediaUrl(folder + '/decision_chart.png') + '" style="width:100%;border-radius:12px;border:1.5px solid var(--cream-border);display:block;" alt="Grafik Matriks Kandidat Produk" onerror="this.style.display=\'none\';" /></button>'
         }));
       }
 
@@ -3232,7 +3250,7 @@
         badge.textContent = 'Keputusan Final Siap';
         badge.className = 'badge running';
       } else {
-        badge.textContent = 'Berdebat (' + ((debate.category_agents || []).length) + '/5 Agent)';
+        badge.textContent = 'Berdebat (' + agentCount + '/' + expectedAgents + ' Agent)';
         badge.className = 'badge running';
       }
       box.innerHTML = blocks.join('');
@@ -3278,7 +3296,7 @@
         items.push(['s' + num, 'SCENE ' + num, titleHint, scenes[key], '']);
       });
 
-      if (scenes.promo_caption) items.push(['caption', 'CAPTION', 'Caption Promosi & Info Toko', scenes.promo_caption, 'ok']);
+      if (scenes.promo_caption) items.push(['caption', 'CAPTION', 'Caption Promosi', scenes.promo_caption, 'ok']);
       if (scenes.voiceover_script) items.push(['vo', 'VOICEOVER', 'Naskah Voiceover Lengkap', scenes.voiceover_script, 'ok']);
 
       if (countBadge) countBadge.textContent = dynSceneKeys.length + ' Scene Dinamis';
